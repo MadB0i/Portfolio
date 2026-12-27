@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Dark Systems Craft — Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Color Palette */
+  --bg: #090A0D;
+  --surface: #111318;
+  --surface-elevated: #171A21;
+  --paper: #F4F2EC; /* neutral plate strictly for light-background research figures */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #F3F5F8;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+  --accent: #10B981;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Fluid Type Scale (1.200–1.250 disciplined ramp) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.96875rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  --text-hero: clamp(2.15rem, 1.65rem + 2.2vw, 3.25rem);
+
+  /* Spacing Scale (4px base unit) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-20: 5rem;
+
+  /* Layout & Form */
+  --container: 1160px;
+  --header-h: 56px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.8);
+
+  /* Motion */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-reveal: 420ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layers */
+  --z-header: 40;
+  --z-drawer: 80;
+  --z-modal: 100;
+}

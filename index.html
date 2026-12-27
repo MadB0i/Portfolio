@@ -3,459 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rupjyoti Talukdar — Security & Systems Tooling</title>
+  <title>Rupjyoti Talukdar — Software Developer — AI Security, Offline LLMs &amp; Mobile Apps</title>
   <meta
     name="description"
-    content="Rupjyoti Talukdar — independent developer building zero-trust runtimes, malware forensics and LLM infrastructure. Kavach, RepoProof, Pehredar, TokenGuard."
+    content="Rupjyoti Talukdar — Software Developer specializing in AI Security, Offline LLMs (3,600+ Hugging Face downloads), developer tools (ShipSafe, C.U.R.E), agent runtimes (KAVACH), and mobile apps (AxomQuest)."
   />
-  <link
-    rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080b'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='bold' fill='%23e8a33d' text-anchor='middle'%3ERT%3C/text%3E%3C/svg%3E"
+  <meta name="author" content="Rupjyoti Talukdar" />
+  <meta name="theme-color" content="#090A0D" />
+  <link rel="canonical" href="https://madb0i.github.io/Portfolio/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rupjyoti Talukdar" />
+  <meta property="og:title" content="Rupjyoti Talukdar — Software Developer — AI Security, Offline LLMs &amp; Mobile Apps" />
+  <meta
+    property="og:description"
+    content="Independent software developer building offline security LLMs, zero-telemetry developer tools, AI agent security runtimes, and production mobile apps."
   />
+  <meta property="og:url" content="https://madb0i.github.io/Portfolio/" />
+  <meta property="og:image" content="https://madb0i.github.io/Portfolio/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rupjyoti Talukdar — Software Developer — AI Security, Offline LLMs &amp; Mobile Apps" />
+  <meta
+    name="twitter:description"
+    content="Independent software developer building offline security LLMs, zero-telemetry developer tools, AI agent security runtimes, and production mobile apps."
+  />
+  <meta name="twitter:image" content="https://madb0i.github.io/Portfolio/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 </head>
-<body class="bg-void text-cream font-body">
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
-  <!-- Scroll progress -->
-  <div id="progress-bar" class="fixed top-0 left-0 right-0 h-[2px] z-[80] bg-gradient-to-r from-sig-soft via-sig to-sig-soft"></div>
+  <header class="site-header" id="site-header"></header>
 
-  <!-- ================= Preloader ================= -->
-  <div id="preloader" aria-hidden="true">
-    <div class="w-full max-w-xl px-8">
-      <div class="flex items-center justify-between font-mono text-xs text-fog mb-10">
-        <span><span class="text-sig font-medium">RT</span> — portfolio v2.0</span>
-        <button id="boot-skip" class="border hairline rounded-full px-4 py-1.5 hover:border-sig hover:text-cream transition-colors cursor-pointer">skip</button>
-      </div>
-      <div class="font-mono text-sm text-fog mb-4 h-6">
-        <span class="text-sig">▸</span> <span id="boot-word">$ perimeter scan --all</span><span class="term-caret"></span>
-      </div>
-      <div class="font-display font-bold leading-none text-[clamp(4rem,14vw,7.5rem)] text-cream tabular-nums">
-        <span id="boot-count">0</span><span class="text-sig">%</span>
-      </div>
-      <div class="mt-8 h-px w-full bg-white/10 overflow-hidden">
-        <div id="boot-bar" class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-sig to-sig-soft"></div>
-      </div>
-      <div class="mt-4 font-mono text-[0.7rem] text-fog/70">verifying artifacts · rust · python · node</div>
-    </div>
+  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+    <div class="mobile-drawer-backdrop" id="drawer-backdrop"></div>
+    <div class="mobile-drawer-panel" id="mobile-drawer-panel"></div>
   </div>
 
-  <!-- ================= Nav ================= -->
-  <nav id="site-nav" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[min(1060px,calc(100%-2rem))]">
-    <div class="glass rounded-full pl-6 pr-3 py-2.5 flex items-center justify-between shadow-[0_16px_40px_-16px_rgba(12,25,50,0.35)]">
-      <a href="#top" data-scroll id="brand-mark" class="font-mono font-medium text-cream text-sm tracking-tight" aria-label="Back to top" title="psst… try double-clicking">
-        RT<span class="text-sig">_</span>
-      </a>
-      <div class="hidden md:flex items-center gap-7">
-        <a href="#about" data-scroll class="nav-link" data-nav="about">about</a>
-        <a href="#skills" data-scroll class="nav-link" data-nav="skills">skills</a>
-        <a href="#work" data-scroll class="nav-link" data-nav="work">work</a>
-        <a href="#journey" data-scroll class="nav-link" data-nav="journey">journey</a>
-        <a href="#contact" data-scroll class="nav-link" data-nav="contact">contact</a>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="#contact" data-scroll class="hidden sm:inline-flex font-mono text-xs bg-sig text-[#0a0b0e] font-medium rounded-full px-5 py-2.5 hover:brightness-110 transition">
-          hire me ↗
-        </a>
-        <button id="menu-btn" class="md:hidden w-10 h-10 grid place-items-center rounded-full border hairline" aria-label="Open menu" aria-expanded="false">
-          <span class="block w-4 h-px bg-cream mb-1.5 transition-transform" id="mb1"></span>
-          <span class="block w-4 h-px bg-cream transition-transform" id="mb2"></span>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Chapter rail -->
-  <nav id="chapter-rail" aria-label="Chapters">
-    <a href="#top" data-scroll class="rail-dot" data-rail="top" data-label="hello">01</a>
-    <a href="#about" data-scroll class="rail-dot" data-rail="about" data-label="about">02</a>
-    <a href="#skills" data-scroll class="rail-dot" data-rail="skills" data-label="arsenal">03</a>
-    <a href="#work" data-scroll class="rail-dot" data-rail="work" data-label="threat files">04</a>
-    <a href="#journey" data-scroll class="rail-dot" data-rail="journey" data-label="kill chain">05</a>
-    <a href="#contact" data-scroll class="rail-dot" data-rail="contact" data-label="secure channel">06</a>
-  </nav>
-
-  <!-- Mobile menu -->
-  <div id="mobile-menu" class="hidden-menu fixed inset-0 z-[65] bg-void/95 backdrop-blur-2xl flex flex-col items-center justify-center gap-8">
-    <a href="#about" data-scroll class="font-mono text-lg tracking-wide text-cream">about</a>
-    <a href="#skills" data-scroll class="font-mono text-lg tracking-wide text-cream">skills</a>
-    <a href="#work" data-scroll class="font-mono text-lg tracking-wide text-cream">work</a>
-    <a href="#journey" data-scroll class="font-mono text-lg tracking-wide text-cream">journey</a>
-    <a href="#contact" data-scroll class="font-mono text-lg tracking-wide text-sig">contact</a>
-  </div>
-
-  <main class="relative z-10">
-
-    <!-- ================= Hero ================= -->
-    <header id="top" class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden">
-      <div id="hero-3d" aria-hidden="true"></div>
-      <div class="hero-grid relative z-10 w-[min(1060px,100%)] mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-7">
-          <div data-hero="badge" class="inline-flex items-center gap-3 glass rounded-full pl-3.5 pr-6 py-2.5 mb-8">
-            <svg class="hero-cat" viewBox="0 0 16 16" width="32" height="32" fill="none" stroke="#F5A524" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-              <path class="cat-ear-l" d="M3.5 6 4.8 2.2 6.4 5.6" />
-              <path class="cat-ear-r" d="M9.6 5.6 11.2 2.2 12.5 6" />
-              <path d="M3.5 6 C3.5 11.5 12.5 11.5 12.5 6" />
-              <ellipse class="cat-eye" cx="6" cy="8" rx="0.7" ry="0.7" fill="#F5A524" stroke="none" />
-              <ellipse class="cat-eye" cx="10" cy="8" rx="0.7" ry="0.7" fill="#F5A524" stroke="none" />
-              <path d="M7.6 9.4 C7.8 9.8 8.2 9.8 8.4 9.4" />
-              <path class="cat-tail" d="M12.5 10.5 C14.5 10.5 15 7 13 6" />
-            </svg>
-            <span class="font-mono text-xs text-fog">available for freelance & collabs</span>
-          </div>
-
-          <p data-hero="eyebrow" class="font-mono text-xs sm:text-sm text-sig mb-5 tracking-wide">
-            // Rupjyoti Talukdar — Assam, India
-          </p>
-          <p class="chapter-tag mb-6">[ <b>01</b> / 06 ] — HELLO</p>
-
-          <h1 class="font-display font-bold leading-[1.02] tracking-tight text-[clamp(2.6rem,7.5vw,4.9rem)] text-glow">
-            <span class="mask"><span class="mask-inner" data-hero="line">I build things</span></span>
-            <span class="mask"><span class="mask-inner" data-hero="line"><span class="grad-sig">worth shipping.</span></span></span>
-          </h1>
-
-          <div data-hero="role" class="mt-6 font-mono text-sm sm:text-base text-fog h-7 overflow-hidden relative">
-            <span class="text-sig">▸</span>
-            <span class="text-cream">independent developer</span><span class="term-caret"></span>
-          </div>
-
-          <p data-hero="para" class="mt-5 text-fog text-base sm:text-lg leading-relaxed max-w-xl">
-            I build security tools, AI infrastructure, mobile products and
-            experiments — from zero-trust runtimes to software people
-            actually use.
-          </p>
-
-          <div data-hero="cta" class="mt-9 flex flex-wrap items-center gap-4">
-            <a href="#work" data-scroll class="btn-primary">view work <span aria-hidden="true">↓</span></a>
-            <a href="#contact" data-scroll class="btn-ghost">get in touch <span aria-hidden="true">→</span></a>
-          </div>
-
-          <dl data-hero="stats" class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-xl">
-            <!-- stats injected -->
-          </dl>
-        </div>
-
-        <div class="lg:col-span-5 flex flex-col justify-center" data-hero="term">
-          <div class="cat-perch">
-          <span class="hud-corners" aria-hidden="true"></span>
-          <div class="glass rounded-2xl p-6 spot-card" data-reveal>
-            <span class="panel-scan" aria-hidden="true"></span>
-            <div class="flex items-center gap-2 mb-4">
-              <span class="w-2.5 h-2.5 rounded-full bg-alert/80"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-ember/80"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-sig/80"></span>
-              <span class="font-mono text-[0.6rem] text-fog ml-2 tracking-wider">status.cfg</span>
-            </div>
-            <p class="font-mono text-xs text-sig mb-3 tracking-widest">◉ CURRENTLY BUILDING</p>
-            <ul class="space-y-3">
-              <li class="flex items-center justify-between gap-3">
-                <span class="font-medium text-sm">Kavach</span>
-                <span class="status-pill" data-status="active">active</span>
-              </li>
-              <li class="flex items-center justify-between gap-3">
-                <span class="font-medium text-sm">TokenGuard</span>
-                <span class="status-pill" data-status="active">active</span>
-              </li>
-              <li class="flex items-center justify-between gap-3">
-                <span class="font-medium text-sm">Mission Khaki</span>
-                <span class="status-pill" data-status="live">live</span>
-              </li>
-            </ul>
-            <div class="cat-nook" aria-hidden="true">
-              <svg class="hero-cat-big" viewBox="0 0 120 120" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Head -->
-                <path class="cat-ear-l" d="M40 42 L46 20 L58 36" />
-                <path class="cat-ear-r" d="M80 36 L74 20 L80 42" />
-                <path class="cat-head" d="M40 42 C40 28 80 28 80 42" />
-                <!-- Eyes -->
-                <ellipse class="cat-eye" cx="52" cy="44" rx="3" ry="3.8" fill="#F5A524" stroke="none" />
-                <ellipse class="cat-eye" cx="68" cy="44" rx="3" ry="3.8" fill="#F5A524" stroke="none" />
-                <!-- Nose & mouth -->
-                <path d="M60 50 L58 53 L62 53 Z" fill="#F5A524" stroke="none" />
-                <path d="M56 55 C58 57 62 57 64 55" />
-                <!-- Whiskers -->
-                <path d="M44 46 L26 42 M44 50 L26 50 M44 54 L26 58 M76 46 L94 42 M76 50 L94 50 M76 54 L94 58" stroke-width="1.4" opacity="0.5" />
-                <!-- Body - sitting cat silhouette -->
-                <path d="M40 56 C32 68 30 88 38 104" />
-                <path d="M80 56 C88 68 90 88 82 104" />
-                <!-- Chest -->
-                <path d="M48 62 C52 72 68 72 72 62" />
-                <!-- Front legs -->
-                <path d="M46 72 C44 88 44 96 48 104" />
-                <path d="M74 72 C76 88 76 96 72 104" />
-                <!-- Paws -->
-                <path d="M44 104 C46 108 54 108 56 104" />
-                <path d="M64 104 C66 108 74 108 76 104" />
-                <!-- Hind legs tucked -->
-                <path d="M38 92 C34 96 36 104 42 106" />
-                <path d="M82 92 C86 96 84 104 78 106" />
-                <!-- Tail -->
-                <path class="cat-tail" d="M82 100 C96 96 100 78 92 68" />
-              </svg>
-              <span class="font-mono text-[0.6rem] text-fog/60 tracking-widest">agent: whiskers · on duty</span>
-            </div>
-            <div class="mt-4 pt-4 border-t hairline flex items-center justify-between">
-              <span class="font-mono text-[0.7rem] text-fog">mca · solo · ships tested code</span>
-              <a href="https://github.com/MadB0i" target="_blank" rel="noopener" class="font-mono text-xs text-sig hover:text-sig-soft transition-colors">github.com/MadB0i ↗</a>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-
-      <a href="#about" data-scroll class="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-fog hover:text-sig transition-colors" aria-label="Scroll to about">
-        <span class="font-mono text-[0.65rem] tracking-[0.2em]">SCROLL</span>
-        <span class="block w-px h-10 bg-gradient-to-b from-sig to-transparent"></span>
-      </a>
-    </header>
-
-    <!-- ================= Threat feed ================= -->
-    <div class="border-y hairline bg-[#080d16]/85 py-3.5 px-6 flex items-center gap-5 overflow-hidden" aria-hidden="true">
-      <span class="feed-label">LIVE FEED</span>
-      <div class="marquee flex-1">
-        <div class="marquee-track feed-track" id="feed-track"></div>
-      </div>
-    </div>
-
-    <!-- ================= Terminal ================= -->
-    <section id="terminal" class="py-24 sm:py-28">
-      <div class="w-[min(1060px,100%)] mx-auto px-6">
-        <p class="chapter-tag mb-4" data-reveal>[ <b>01.5</b> ] — SHELL ACCESS</p>
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
-          <h2 class="font-display font-bold tracking-tight text-[clamp(1.9rem,4.5vw,2.9rem)] leading-tight" data-reveal>
-            Don't scroll.<br /><span class="grad-sig">Talk to it.</span>
-          </h2>
-          <p class="font-mono text-xs text-fog max-w-xs" data-reveal>click the shell, type <span class="text-sig">help</span> — it's listening.</p>
-        </div>
-        <div class="glass rounded-2xl overflow-hidden spot-card" data-reveal-3d data-origin="center" id="term-shell">
-          <div class="flex items-center gap-2 px-5 py-3.5 border-b hairline">
-            <span class="w-2.5 h-2.5 rounded-full bg-alert/80"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-ember/80"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-sig/80"></span>
-            <span class="font-mono text-[0.65rem] text-fog ml-2 tracking-widest">visitor@rt:~ — zsh</span>
-            <span class="ml-auto font-mono text-[0.65rem] text-sig/80 hidden sm:inline">● live shell</span>
-          </div>
-          <div id="term-out" class="px-5 sm:px-6 pt-5 pb-2 h-72 sm:h-80 overflow-y-auto font-mono text-[0.8rem] sm:text-[0.85rem] leading-[1.7]" aria-live="polite"></div>
-          <form id="term-form" class="flex items-center gap-2 px-5 sm:px-6 pb-5 pt-1 font-mono text-[0.8rem] sm:text-[0.85rem]" autocomplete="off">
-            <span class="text-sig shrink-0">visitor@rt:~$</span>
-            <input id="term-in" type="text" class="term-input flex-1 bg-transparent outline-none border-none text-cream placeholder:text-fog/40" placeholder="type 'help'…" aria-label="Terminal command" maxlength="64" />
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= About ================= -->
-    <section id="about" class="py-28 sm:py-36">
-      <div class="stare stare-about" aria-hidden="true"><span></span><span></span></div>
-      <div class="w-[min(1060px,100%)] mx-auto px-6 grid lg:grid-cols-12 gap-12">
-        <div class="lg:col-span-5">
-          <div class="lg:sticky lg:top-32">
-            <p class="chapter-tag mb-6" data-reveal>[ <b>02</b> / 06 ] — ABOUT</p>
-            <h2 class="font-display font-bold tracking-tight text-[clamp(1.9rem,4.5vw,2.9rem)] leading-tight" data-reveal>
-              Solo builder,<br />security mindset.
-            </h2>
-            <div class="mt-8 glass rounded-2xl p-6 flex items-center gap-5 spot-card" data-reveal>
-              <div class="relative shrink-0">
-                <div class="w-20 h-20 rounded-2xl grid place-items-center font-display font-bold text-2xl text-[#0a0b0e] bg-gradient-to-br from-sig-soft to-sig shadow-[0_10px_36px_-8px_rgb(var(--sig-rgb)/.5)]">RT</div>
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-sig border-4 border-void"></span>
-              </div>
-              <div>
-                <p class="font-display font-medium text-lg">Rupjyoti Talukdar</p>
-                <p class="font-mono text-xs text-fog mt-1">assam, india · utc +5:30</p>
-                <p class="font-mono text-xs text-sig mt-1.5">open to work ●</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="lg:col-span-7 lg:pt-16">
-          <p class="text-lg sm:text-xl leading-relaxed text-cream/90" data-reveal>
-            I'm Rupjyoti — an independent developer and MCA graduate. I build
-            security and systems tooling: <span data-redact>zero-trust runtimes</span>, malware
-            forensics, LLM infrastructure.
-          </p>
-          <p class="mt-6 text-fog leading-relaxed" data-reveal>
-            Most of my projects are some flavor of
-            <span class="text-cream" data-redact>"prove that something is what it claims to be."</span>
-            I ship things that work, test them, and open-source what I can.
-            Before going solo, I spent a year shipping production software in
-            the industry. <span data-redact>No team, no fundraise — just building.</span>
-          </p>
-          <div class="mt-8 glass rounded-2xl p-6 spot-card" data-reveal>
-            <p class="font-mono text-xs text-sig mb-4 tracking-widest">◉ CURRENTLY BUILDING</p>
-            <ul class="space-y-3.5">
-              <li class="flex items-center justify-between gap-4">
-                <span class="font-medium">Kavach <span class="text-fog font-normal text-sm">— policy engine hardening</span></span>
-                <span class="status-pill" data-status="active">active</span>
-              </li>
-              <li class="flex items-center justify-between gap-4">
-                <span class="font-medium">TokenGuard <span class="text-fog font-normal text-sm">— multi-provider budgets</span></span>
-                <span class="status-pill" data-status="active">active</span>
-              </li>
-              <li class="flex items-center justify-between gap-4">
-                <span class="font-medium">Mission Khaki <span class="text-fog font-normal text-sm">— live on Play Store</span></span>
-                <span class="status-pill" data-status="live">live</span>
-              </li>
-            </ul>
-          </div>
-          <div class="mt-6 grid sm:grid-cols-3 gap-4 font-mono text-xs" data-reveal-group>
-            <div class="border hairline rounded-xl px-4 py-3.5"><span class="text-fog">base</span><br /><span class="text-cream text-sm">Assam, IN</span></div>
-            <div class="border hairline rounded-xl px-4 py-3.5"><span class="text-fog">degree</span><br /><span class="text-cream text-sm">MCA Graduate</span></div>
-            <div class="border hairline rounded-xl px-4 py-3.5"><span class="text-fog">mode</span><br /><span class="text-cream text-sm">Solo · Remote</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= Skills ================= -->
-    <section id="skills" class="py-28 sm:py-32 border-t hairline">
-      <div class="w-[min(1060px,100%)] mx-auto px-6">
-        <p class="chapter-tag mb-4" data-reveal>[ <b>03</b> / 06 ] — ARSENAL</p>
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-12">
-          <h2 class="mega" data-reveal>Weapons<br />of choice.</h2>
-          <p class="font-mono text-xs text-fog max-w-xs" data-reveal>hover a card — the spotlight follows your cursor.</p>
-        </div>
-        <div id="skills-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-      </div>
-    </section>
-
-    <!-- ================= Work ================= -->
-    <section id="work" class="py-28 sm:py-32 border-t hairline">
-      <div class="w-[min(1060px,100%)] mx-auto px-6">
-        <p class="chapter-tag mb-4" data-reveal>[ <b>04</b> / 06 ] — THREAT FILES</p>
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-12">
-          <h2 class="mega" data-reveal>Every case,<br />closed.</h2>
-          <p class="font-mono text-xs text-fog" data-reveal>click a dossier to open ↓</p>
-        </div>
-        <div id="projects-grid" class="flex flex-col gap-6 max-w-4xl mx-auto"></div>
-
-        <p class="chapter-tag mt-20 mb-8" data-reveal>[ <b>04.5</b> ] — ALSO SHIPPED</p>
-        <div id="shipped-grid" class="grid sm:grid-cols-2 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- ================= Journey ================= -->
-    <section id="journey" class="py-28 sm:py-32 border-t hairline">
-      <div class="w-[min(1060px,100%)] mx-auto px-6 grid lg:grid-cols-12 gap-12">
-        <div class="lg:col-span-4">
-          <div class="lg:sticky lg:top-32">
-            <p class="chapter-tag mb-4" data-reveal>[ <b>05</b> / 06 ] — KILL CHAIN</p>
-            <h2 class="font-display font-bold tracking-tight text-[clamp(1.9rem,4.5vw,2.9rem)] leading-tight" data-reveal>How I got here.</h2>
-          </div>
-        </div>
-        <div class="lg:col-span-8">
-          <div id="timeline" class="timeline space-y-10">
-            <div id="tl-scan" aria-hidden="true"></div>
-            <div id="tl-progress" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= Contact ================= -->
-    <section id="contact" class="py-28 sm:py-36 border-t hairline relative overflow-hidden">
-      <div id="contact-globe" aria-hidden="true"></div>
-      <div class="relative z-10 w-[min(1060px,100%)] mx-auto px-6 text-center">
-        <p class="chapter-tag mb-5" data-reveal>[ <b>06</b> / 06 ] — SECURE CHANNEL</p>
-        <p class="font-mono text-[0.68rem] text-fog/70 mb-4 tracking-widest" data-scramble data-reveal>handshake in progress · TLS 1.3</p>
-        <p class="font-mono text-xs tracking-[0.2em] text-sig mb-5" data-scramble data-reveal>ENCRYPTED · AES-256 · ZERO LOGS</p>
-        <h2 class="mega" data-reveal>
-          Have an idea?<br /><span class="grad-sig">Let's secure it.</span>
-        </h2>
-        <p class="mt-6 text-fog max-w-xl mx-auto" data-reveal>
-          Freelance builds, security reviews, or just a good systems
-          conversation — my inbox is open.
-        </p>
-        <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal>
-          <button id="copy-email" class="btn-primary">
-            <span id="copy-label">contact.rupjyoti26@gmail.com</span>
-            <span aria-hidden="true">⧉</span>
-          </button>
-          <a href="https://github.com/MadB0i" target="_blank" rel="noopener" class="btn-ghost">github ↗</a>
-        </div>
-        <div class="mt-14 grid sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left" data-reveal-group>
-          <a href="mailto:contact.rupjyoti26@gmail.com" class="glass rounded-2xl p-5 contact-card block">
-            <p class="font-mono text-[0.7rem] text-fog mb-2">EMAIL</p>
-            <p class="font-medium text-sm break-all">contact.rupjyoti26@gmail.com</p>
-          </a>
-          <a href="https://github.com/MadB0i" target="_blank" rel="noopener" class="glass rounded-2xl p-5 contact-card block">
-            <p class="font-mono text-[0.7rem] text-fog mb-2">GITHUB</p>
-            <p class="font-medium text-sm">github.com/MadB0i ↗</p>
-          </a>
-          <a href="https://play.google.com/store/apps/details?id=com.rupjyoti.missionkhaki" target="_blank" rel="noopener" class="glass rounded-2xl p-5 contact-card block">
-            <p class="font-mono text-[0.7rem] text-fog mb-2">PLAY STORE</p>
-            <p class="font-medium text-sm">Mission Khaki ↗</p>
-          </a>
-        </div>
-      </div>
-    </section>
+  <main id="main" tabindex="-1">
+    <section id="top" class="hero"></section>
+    <section id="work" class="section" aria-labelledby="work-heading"></section>
+    <section id="research" class="section" aria-labelledby="research-heading"></section>
+    <section id="experience" class="section" aria-labelledby="experience-heading"></section>
+    <section id="skills" class="section" aria-labelledby="skills-heading"></section>
+    <section id="contact" class="section section-contact" aria-labelledby="contact-heading"></section>
   </main>
 
-  <!-- ================= Project Modal ================= -->
-  <div id="project-modal" class="fixed inset-0 z-[90] hidden" aria-hidden="true" role="dialog" aria-modal="true">
-    <div id="modal-backdrop" class="absolute inset-0 bg-void/90 backdrop-blur-sm"></div>
-    <div id="modal-panel" class="absolute inset-4 sm:inset-8 lg:inset-y-8 lg:inset-x-[12%] glass rounded-2xl overflow-hidden flex flex-col">
-      <div class="flex items-center justify-between px-6 py-4 border-b hairline">
-        <div class="flex items-center gap-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-alert/80"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-ember/80"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-sig/80"></span>
-          <span id="modal-title" class="font-mono text-xs text-fog ml-2 tracking-wider"></span>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <p id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  <dialog id="lightbox-dialog" class="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <div class="lightbox-meta">
+          <span class="mono-label" id="lightbox-project"></span>
+          <h2 id="lightbox-title" class="lightbox-title"></h2>
         </div>
-        <button id="modal-close" class="w-8 h-8 grid place-items-center rounded-full border hairline text-fog hover:text-cream hover:border-cream/30 transition-colors cursor-pointer" aria-label="Close">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
-        </button>
+        <div class="lightbox-controls">
+          <span class="mono-label" id="lightbox-counter" hidden></span>
+          <button type="button" id="lightbox-prev" class="icon-btn" aria-label="Previous image" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" id="lightbox-next" class="icon-btn" aria-label="Next image" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" id="lightbox-close" class="icon-btn" aria-label="Close image viewer">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <div id="modal-body" class="flex-1 overflow-y-auto p-6 sm:p-8" data-lenis-prevent>
-        <!-- injected -->
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
       </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
-  </div>
-
-  <!-- ================= Footer ================= -->
-  <footer class="relative z-10 border-t hairline overflow-hidden">
-    <div class="w-[min(1060px,100%)] mx-auto px-6 pt-14 pb-4 text-center" aria-hidden="true">
-      <div class="outline-text" data-reveal>RUPJYOTI</div>
-    </div>
-    <div class="w-[min(1060px,100%)] mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4">
-      <p class="font-mono text-xs text-fog">© <span id="year">2026</span> Rupjyoti Talukdar · designed & built solo</p>
-      <p class="font-mono text-xs text-fog/70 hidden sm:block">vite · tailwind · gsap · lenis</p>
-      <button id="to-top" class="font-mono text-xs text-fog hover:text-sig transition-colors border hairline rounded-full px-5 py-2.5 cursor-pointer" aria-label="Back to top">↑ top</button>
-    </div>
-  </footer>
-
-  <!-- Cat page-eat transition overlay -->
-  <div id="cat-eat" aria-hidden="true">
-    <svg id="eat-cat" viewBox="0 0 400 400" fill="none" stroke="#F5A524" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <g id="eat-head">
-        <path d="M108 108 L132 34 L172 88" />
-        <path d="M292 108 L268 34 L228 88" />
-        <path d="M68 190 C68 92 332 92 332 190" />
-        <ellipse class="eat-eye" cx="152" cy="168" rx="11" ry="14" fill="#F5A524" stroke="none" />
-        <ellipse class="eat-eye" cx="248" cy="168" rx="11" ry="14" fill="#F5A524" stroke="none" />
-        <path d="M200 196 L194 204 L206 204 Z" fill="#F5A524" stroke="none" />
-        <path d="M200 204 C196 210 188 210 184 206 M200 204 C204 210 212 210 216 206" stroke-width="3" />
-        <path d="M168 176 L174 208 L168 240" stroke-width="3" />
-        <path d="M232 176 L226 208 L232 240" stroke-width="3" />
-        <path d="M118 150 L58 138 M118 172 L56 172 M118 194 L58 206 M282 150 L342 138 M282 172 L344 172 M282 194 L342 206" stroke-width="3" opacity="0.55" />
-      </g>
-      <ellipse id="eat-mouth" cx="200" cy="252" rx="58" ry="34" fill="#0C0A09" stroke="#F5A524" stroke-width="4" />
-      <g id="eat-jaw">
-        <path d="M104 236 C130 312 270 312 296 236" />
-        <path d="M150 268 C170 284 230 284 250 268" stroke-width="3" />
-        <g fill="#FBD38D" stroke="none">
-          <ellipse cx="118" cy="330" rx="26" ry="20" />
-          <circle cx="106" cy="308" r="7" /><circle cx="120" cy="304" r="7" /><circle cx="132" cy="310" r="7" />
-          <ellipse cx="282" cy="330" rx="26" ry="20" />
-          <circle cx="268" cy="310" r="7" /><circle cx="280" cy="304" r="7" /><circle cx="294" cy="308" r="7" />
-        </g>
-      </g>
-    </svg>
-  </div>
+  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>
