@@ -4,107 +4,84 @@ function parseMetricValue(str) {
   const match = String(str).trim().match(/^([\d,]+)(.*)$/);
   if (!match) return null;
   const num = Number(match[1].replace(/,/g, ''));
-  if (Number.isNaN(num)) return null;
-  return { num, suffix: match[2] || '', useCommas: match[1].includes(',') };
+  return Number.isNaN(num) ? null : { num, suffix: match[2] || '', useCommas: match[1].includes(',') };
 }
 
 function formatMetric(val, meta) {
   const rounded = Math.round(val);
-  const body = meta.useCommas ? rounded.toLocaleString('en-US') : String(rounded);
-  return `${body}${meta.suffix}`;
-}
-
-export function positionGlidePill(group, activeEl) {
-  const pill = group?.querySelector('.glide-pill');
-  if (!pill || !activeEl) return;
-  pill.style.width = `${activeEl.offsetWidth}px`;
-  pill.style.height = `${activeEl.offsetHeight}px`;
-  pill.style.transform = `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`;
+  return `${meta.useCommas ? rounded.toLocaleString('en-US') : rounded}${meta.suffix}`;
 }
 
 export function initMotion() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* 1. Sticky Header Scroll Progress Bar (rAF-throttled) */
+  /* 1. Hide welcome curtain cleanly after animation */
+  const curtain = document.getElementById('welcome-curtain');
+  if (curtain) {
+    if (prefersReduced) {
+      curtain.classList.add('is-done');
+    } else {
+      window.setTimeout(() => curtain.classList.add('is-done'), 960);
+    }
+  }
+
+  /* 2. Vermilion scroll progress hairline */
   const progressBar = document.getElementById('scroll-progress');
   let scrollTicking = false;
-  function updateScrollBar() {
+  const updateBar = () => {
     if (progressBar) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
+      progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
     }
     scrollTicking = false;
-  }
+  };
   window.addEventListener(
     'scroll',
     () => {
       if (scrollTicking) return;
       scrollTicking = true;
-      window.requestAnimationFrame(updateScrollBar);
+      requestAnimationFrame(updateBar);
     },
     { passive: true },
   );
-  updateScrollBar();
+  updateBar();
 
-  /* 2. Staggered Scroll Reveals + Benchmark Fill Bars */
+  /* 3. Scroll-triggered reveals */
   const reveals = [...document.querySelectorAll('.reveal')];
-  const benchPanel = document.querySelector('[data-benchmark-panel]');
-
-  if (!prefersReduced && 'IntersectionObserver' in window) {
+  if (!prefersReduced && 'IntersectionObserver' in window && reveals.length) {
     document.documentElement.classList.add('has-observer');
     const vh = window.innerHeight || document.documentElement.clientHeight;
     reveals.forEach((el) => {
       if (el.getBoundingClientRect().top < vh * 0.96) el.classList.add('is-visible');
     });
-
-    const revealObserver = new IntersectionObserver(
+    const revObs = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          revealObserver.unobserve(entry.target);
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('is-visible');
+          revObs.unobserve(e.target);
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
     );
     reveals.forEach((el) => {
-      if (!el.classList.contains('is-visible')) revealObserver.observe(el);
+      if (!el.classList.contains('is-visible')) revObs.observe(el);
     });
-
-    if (benchPanel) {
-      if (benchPanel.getBoundingClientRect().top < vh * 0.95) {
-        benchPanel.classList.add('is-animated');
-      } else {
-        const barObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add('is-animated');
-              barObserver.unobserve(entry.target);
-            });
-          },
-          { threshold: 0.2 },
-        );
-        barObserver.observe(benchPanel);
-      }
-    }
   } else {
     reveals.forEach((el) => el.classList.add('is-visible'));
-    benchPanel?.classList.add('is-animated');
   }
 
-  /* 3. Metric Count-Up (ease-out cubic) on Hero Bento */
+  /* 4. Metric count-up on Hero Bento */
   if (!prefersReduced && 'IntersectionObserver' in window) {
     const bento = document.getElementById('proof-bento');
     const counters = [...document.querySelectorAll('[data-count-target]')];
     if (bento && counters.length) {
       let ran = false;
-      const runCounters = () => {
+      const run = () => {
         if (ran) return;
         ran = true;
-        const duration = 1100;
+        const duration = 1000;
         const start = performance.now();
         const items = counters
           .map((el) => ({ el, meta: parseMetricValue(el.getAttribute('data-count-target')) }))
@@ -119,55 +96,50 @@ export function initMotion() {
         };
         requestAnimationFrame(tick);
       };
-
-      const countObserver = new IntersectionObserver(
+      const obs = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
-            runCounters();
-            countObserver.disconnect();
+            run();
+            obs.disconnect();
           }
         },
-        { threshold: 0.2 },
+        { threshold: 0.15 },
       );
-      countObserver.observe(bento);
+      obs.observe(bento);
     }
   }
 
-  /* 4. Cursor-Tracking Radial Spotlight Glow + Subtle 3D Tilt (desktop only) */
-  if (finePointer) {
-    document.querySelectorAll('[data-spotlight]').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mx', `${x}px`);
-        card.style.setProperty('--my', `${y}px`);
-      });
-    });
-
-    if (!prefersReduced) {
-      document.querySelectorAll('[data-tilt]').forEach((tile) => {
-        tile.addEventListener('pointermove', (e) => {
-          const rect = tile.getBoundingClientRect();
-          const px = (e.clientX - rect.left) / rect.width - 0.5;
-          const py = (e.clientY - rect.top) / rect.height - 0.5;
-          tile.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`);
-          tile.style.setProperty('--ry', `${(px * 7).toFixed(2)}deg`);
-          tile.style.setProperty('--lift', '-3px');
+  /* 5. Cat eye-tracking pupils (clamped, desktop fine pointer only) */
+  if (finePointer && !prefersReduced) {
+    const cats = () => [...document.querySelectorAll('[data-cat]:not(.is-sleep)')];
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        cats().forEach((cat) => {
+          const rect = cat.getBoundingClientRect();
+          if (rect.width === 0 || rect.bottom < -60 || rect.top > window.innerHeight + 60) return;
+          const cx = rect.left + rect.width * 0.47;
+          const cy = rect.top + rect.height * 0.37;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const angle = Math.atan2(dy, dx);
+          const dist = Math.min(1, Math.hypot(dx, dy) / 260);
+          const px = (Math.cos(angle) * 3.4 * dist).toFixed(2);
+          const py = (Math.sin(angle) * 2.4 * dist).toFixed(2);
+          cat.querySelectorAll('[data-pupil]').forEach((p) => {
+            p.style.setProperty('--px', `${px}px`);
+            p.style.setProperty('--py', `${py}px`);
+          });
         });
-        tile.addEventListener('pointerleave', () => {
-          tile.style.setProperty('--rx', '0deg');
-          tile.style.setProperty('--ry', '0deg');
-          tile.style.setProperty('--lift', '0px');
-        });
-      });
-    }
+      },
+      { passive: true },
+    );
   }
 
-  /* 5. Live Guardrail Feed Cycler inside #1 Spotlight Telemetry Panel */
+  /* 6. Live Guardrail Feed inside #1 Offline LLMs telemetry panel */
   const feedEl = document.querySelector('[data-guardrail-feed]');
   const feedText = feedEl?.querySelector('[data-feed-text]');
-  if (feedEl && feedText && !prefersReduced && GUARDRAIL_FEED_STATES.length > 1) {
+  if (feedEl && feedText && !prefersReduced) {
     let idx = 0;
     window.setInterval(() => {
       idx = (idx + 1) % GUARDRAIL_FEED_STATES.length;
@@ -180,20 +152,9 @@ export function initMotion() {
         if (sig) sig.textContent = next.signal;
         if (act) act.textContent = next.action;
         feedText.classList.remove('is-swapping');
-      }, 180);
-    }, 2900);
+      }, 170);
+    }, 2800);
   }
-
-  /* 6. Gliding Pill Sync on Init & Resize */
-  const syncAllPills = () => {
-    document.querySelectorAll('[data-glide-group]').forEach((group) => {
-      const active = group.querySelector('[aria-selected="true"], [aria-pressed="true"]');
-      if (active) positionGlidePill(group, active);
-    });
-  };
-  requestAnimationFrame(syncAllPills);
-  if (document.fonts?.ready) document.fonts.ready.then(syncAllPills);
-  window.addEventListener('resize', syncAllPills, { passive: true });
 
   return {
     scrollTo(target) {
@@ -201,6 +162,5 @@ export function initMotion() {
       if (!el) return;
       el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
     },
-    syncPills: syncAllPills,
   };
 }

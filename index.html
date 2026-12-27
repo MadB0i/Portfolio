@@ -9,7 +9,7 @@
     content="Rupjyoti Talukdar — Software Developer specializing in AI Security, Offline LLMs (3,600+ Hugging Face downloads), developer tools (ShipSafe, C.U.R.E), agent runtimes (KAVACH), and mobile apps (AxomQuest)."
   />
   <meta name="author" content="Rupjyoti Talukdar" />
-  <meta name="theme-color" content="#05070B" />
+  <meta name="theme-color" content="#FAF9F5" />
   <link rel="canonical" href="https://madb0i.github.io/Portfolio/" />
 
   <!-- Open Graph -->
@@ -39,12 +39,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 </head>
 <body>
-  <div class="grain-overlay" aria-hidden="true"></div>
+  <!-- Snappy non-blocking opening welcome reveal (<0.85s) -->
+  <div class="welcome-curtain" id="welcome-curtain" aria-hidden="true">
+    <div class="curtain-inner">
+      <div class="curtain-eyes">
+        <span class="curtain-eye"></span>
+        <span class="curtain-eye"></span>
+      </div>
+      <span class="curtain-badge">MADB0I · WHITE STUDIO</span>
+    </div>
+  </div>
+
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <header class="site-header" id="site-header"></header>
@@ -57,7 +67,7 @@
   <main id="main" tabindex="-1">
     <section id="top" class="hero"></section>
     <div id="tech-marquee" class="marquee-band" aria-label="Core engineering stack"></div>
-    <section id="work" class="section" aria-labelledby="work-heading"></section>
+    <section id="work" class="section section-work" aria-labelledby="work-heading"></section>
     <section id="research" class="section" aria-labelledby="research-heading"></section>
     <section id="experience" class="section" aria-labelledby="experience-heading"></section>
     <section id="skills" class="section" aria-labelledby="skills-heading"></section>
@@ -78,17 +88,17 @@
         <div class="lightbox-controls">
           <span class="mono-label" id="lightbox-counter" hidden></span>
           <button type="button" id="lightbox-prev" class="icon-btn" aria-label="Previous image" hidden>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
           <button type="button" id="lightbox-next" class="icon-btn" aria-label="Next image" hidden>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
           <button type="button" id="lightbox-close" class="icon-btn" aria-label="Close image viewer">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M3 3l10 10M13 3L3 13" stroke-linecap="round" />
             </svg>
           </button>
