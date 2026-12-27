@@ -14,6 +14,7 @@ import {
   CAT_PURR_QUIPS,
 } from './components/cat.js';
 import {
+  PROJECT_THEMES,
   renderChrome,
   renderHero,
   renderMarquee,
@@ -34,14 +35,14 @@ renderExperienceAndEducation();
 renderSkills();
 renderContact();
 
-const motion = initMotion();
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const liveStatus = document.getElementById('live-status');
 const announce = (msg) => {
   if (liveStatus) liveStatus.textContent = msg;
 };
 
 /* ==========================================================================
-   Scroll-Driven Slide-by-Slide Project Deck + Cat Presenter
+   Zero-Jank Scroll-Driven Slide Deck + Cat Hop & Dynamic Color Worlds
    ========================================================================== */
 
 const runway = document.getElementById('deck-runway');
@@ -49,7 +50,10 @@ const stage = document.getElementById('deck-stage');
 const counterEl = document.getElementById('slide-counter');
 const prevBtn = document.getElementById('deck-prev');
 const nextBtn = document.getElementById('deck-next');
+const deckPresenter = document.getElementById('deck-presenter');
+const deckBubble = document.getElementById('deck-bubble');
 const deckQuoteEl = document.getElementById('deck-cat-quote');
+const catMount = document.getElementById('presenter-cat-mount');
 const deckCatEl = document.querySelector('[data-cat-id="deck"]');
 const dotsWrap = document.getElementById('mobile-dots');
 
@@ -58,51 +62,85 @@ const allPills = [...document.querySelectorAll('[data-slide-go]')];
 const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const desktopMQ = window.matchMedia('(min-width: 960px)');
 
-let currentFilter = 'all';
 let visibleSlides = [...allSlides];
 let activeIdx = 0;
 let shipsafeSafe = false;
 let suppressScrollSync = false;
 
+// Cached runway scroll bounds (updated ONLY on init/filter/resize — NEVER during scroll!)
+let cachedRunwayTop = 0;
+let cachedRunwayScrollable = 1;
+
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
-function updateRunwayHeight() {
+function updateRunwayMetrics() {
   if (!runway) return;
   if (!desktopMQ.matches || visibleSlides.length <= 1) {
     runway.style.height = 'auto';
+    cachedRunwayTop = 0;
+    cachedRunwayScrollable = 1;
     return;
   }
-  runway.style.height = `calc(100vh + ${(visibleSlides.length - 1) * 58}vh)`;
+  runway.style.height = `calc(100vh + ${(visibleSlides.length - 1) * 54}vh)`;
+  const rect = runway.getBoundingClientRect();
+  cachedRunwayTop = rect.top + window.scrollY;
+  cachedRunwayScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
 }
 
 function renderMobileDots() {
   if (!dotsWrap) return;
   dotsWrap.innerHTML = visibleSlides
     .map(
-      (slide, i) =>
+      (_, i) =>
         `<button type="button" class="m-dot ${i === activeIdx ? 'is-active' : ''}" aria-label="Go to slide ${i + 1}" data-dot-idx="${i}"></button>`,
     )
     .join('');
 }
 
-function updateDeckCat(projId) {
-  const note = CAT_PRESENTER_NOTES[projId];
-  if (!note || !deckCatEl) return;
-  if (projId === 'shipsafe' && shipsafeSafe) {
-    setCatMood(deckCatEl, 'verified');
-    if (deckQuoteEl) deckQuoteEl.textContent = note.quoteSafe;
-  } else {
-    setCatMood(deckCatEl, note.mood);
-    if (deckQuoteEl) deckQuoteEl.textContent = note.quote;
+function bounceCatPresenter() {
+  if (prefersReduced) return;
+  if (catMount) {
+    catMount.classList.remove('is-hopping');
+    void catMount.offsetWidth;
+    catMount.classList.add('is-hopping');
+  }
+  if (deckBubble) {
+    deckBubble.classList.remove('is-popping');
+    void deckBubble.offsetWidth;
+    deckBubble.classList.add('is-popping');
   }
 }
 
-function setActiveSlide(idx, { scrollDeck = false } = {}) {
+function updateDeckCatAndTheme(projId, { bounce = false } = {}) {
+  const note = CAT_PRESENTER_NOTES[projId];
+  const themeMeta = PROJECT_THEMES[projId] || { name: 'emerald' };
+  const themeName = projId === 'shipsafe' && shipsafeSafe ? themeMeta.safeName : themeMeta.name;
+
+  deckPresenter?.setAttribute('data-theme', themeName);
+  const shipPill = document.querySelector('[data-slide-go="shipsafe"]');
+  if (shipPill) shipPill.setAttribute('data-theme', shipsafeSafe ? 'emerald' : 'rose');
+
+  if (note && deckCatEl) {
+    if (projId === 'shipsafe' && shipsafeSafe) {
+      setCatMood(deckCatEl, 'verified');
+      if (deckQuoteEl) deckQuoteEl.textContent = note.quoteSafe;
+    } else {
+      setCatMood(deckCatEl, note.mood);
+      if (deckQuoteEl) deckQuoteEl.textContent = note.quote;
+    }
+  }
+  if (bounce) bounceCatPresenter();
+}
+
+function setActiveSlide(idx, { scrollDeck = false, bounce = true } = {}) {
   if (!visibleSlides.length) return;
   const clamped = Math.max(0, Math.min(visibleSlides.length - 1, idx));
+  const changed = clamped !== activeIdx;
+  if (stage) stage.setAttribute('data-dir', clamped >= activeIdx ? 'forward' : 'backward');
   activeIdx = clamped;
+
   const activeSlide = visibleSlides[activeIdx];
   const activeId = activeSlide.getAttribute('data-project-id');
 
@@ -126,45 +164,43 @@ function setActiveSlide(idx, { scrollDeck = false } = {}) {
     d.classList.toggle('is-active', i === activeIdx);
   });
 
-  updateDeckCat(activeId);
+  updateDeckCatAndTheme(activeId, { bounce: bounce && changed });
 
   if (scrollDeck) {
-    if (desktopMQ.matches && runway && visibleSlides.length > 1) {
+    if (desktopMQ.matches && visibleSlides.length > 1) {
       suppressScrollSync = true;
-      const top = runway.getBoundingClientRect().top + window.scrollY;
-      const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const targetY = top + (activeIdx / (visibleSlides.length - 1)) * scrollable;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      const targetY = cachedRunwayTop + (activeIdx / (visibleSlides.length - 1)) * cachedRunwayScrollable;
+      window.scrollTo({ top: targetY, behavior: prefersReduced ? 'auto' : 'smooth' });
       window.setTimeout(() => {
         suppressScrollSync = false;
-      }, 650);
+      }, 620);
     } else if (!desktopMQ.matches && stage) {
-      activeSlide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      activeSlide.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
     }
   }
 }
 
-let deckTick = false;
-function syncSlideFromScroll() {
-  deckTick = false;
-  if (suppressScrollSync || !desktopMQ.matches || !runway || visibleSlides.length <= 1) return;
-  const rect = runway.getBoundingClientRect();
-  const scrollable = runway.offsetHeight - window.innerHeight;
-  if (scrollable <= 0) return;
-  const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-  const targetIdx = Math.round(progress * (visibleSlides.length - 1));
-  if (targetIdx !== activeIdx) setActiveSlide(targetIdx);
-}
-
-window.addEventListener(
-  'scroll',
-  () => {
-    if (deckTick) return;
-    deckTick = true;
-    requestAnimationFrame(syncSlideFromScroll);
+// Unified single rAF scroll loop (ZERO layout reads!)
+const motion = initMotion({
+  onScrollFrame(y) {
+    if (suppressScrollSync || !desktopMQ.matches || visibleSlides.length <= 1) return;
+    const progress = Math.min(1, Math.max(0, (y - cachedRunwayTop) / cachedRunwayScrollable));
+    const targetIdx = Math.round(progress * (visibleSlides.length - 1));
+    if (targetIdx !== activeIdx) setActiveSlide(targetIdx);
   },
-  { passive: true },
-);
+});
+
+if ('ResizeObserver' in window && runway) {
+  let roTimer = 0;
+  const ro = new ResizeObserver(() => {
+    window.clearTimeout(roTimer);
+    roTimer = window.setTimeout(() => {
+      updateRunwayMetrics();
+      motion.refreshBounds();
+    }, 100);
+  });
+  ro.observe(document.body);
+}
 
 // Mobile horizontal scroll-snap sync
 let mobileScrollTimer = 0;
@@ -192,7 +228,6 @@ stage?.addEventListener(
 );
 
 function applyFilter(category) {
-  currentFilter = category;
   filterButtons.forEach((btn) => {
     const active = btn.getAttribute('data-filter') === category;
     btn.classList.toggle('is-active', active);
@@ -209,9 +244,10 @@ function applyFilter(category) {
     p.hidden = category !== 'all' && p.getAttribute('data-category') !== category;
   });
 
-  updateRunwayHeight();
+  updateRunwayMetrics();
+  motion.refreshBounds();
   renderMobileDots();
-  setActiveSlide(0, { scrollDeck: false });
+  setActiveSlide(0, { scrollDeck: false, bounce: true });
   if (!desktopMQ.matches && stage) stage.scrollLeft = 0;
   announce(`Showing ${visibleSlides.length} project slide${visibleSlides.length === 1 ? '' : 's'}.`);
 }
@@ -237,16 +273,21 @@ dotsWrap?.addEventListener('click', (e) => {
 });
 
 desktopMQ.addEventListener('change', () => {
-  updateRunwayHeight();
-  setActiveSlide(activeIdx, { scrollDeck: false });
+  updateRunwayMetrics();
+  motion.refreshBounds();
+  setActiveSlide(activeIdx, { scrollDeck: false, bounce: false });
 });
 
-// Init deck state
-updateRunwayHeight();
-renderMobileDots();
-setActiveSlide(0, { scrollDeck: false });
+window.addEventListener('resize', () => {
+  updateRunwayMetrics();
+}, { passive: true });
 
-/* Keyboard Left/Right arrows for Deck when lightbox/drawer closed & not inside a tablist */
+// Init deck
+updateRunwayMetrics();
+motion.refreshBounds();
+renderMobileDots();
+setActiveSlide(0, { scrollDeck: false, bounce: false });
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const dialog = document.getElementById('lightbox-dialog');
@@ -273,7 +314,7 @@ document.addEventListener('click', (e) => {
   if (!catBtn) return;
 
   catBtn.classList.remove('is-poked');
-  void catBtn.offsetWidth; // trigger reflow to replay squish
+  void catBtn.offsetWidth;
   catBtn.classList.add('is-poked');
 
   const cid = catBtn.getAttribute('data-cat-id');
@@ -306,7 +347,7 @@ const burstEl = document.getElementById('stamp-burst');
 const contactCatEl = document.querySelector('[data-cat-id="contact"]');
 
 function spawnBurst() {
-  if (!burstEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!burstEl || prefersReduced) return;
   burstEl.innerHTML = '';
   const dirs = [
     [-70, -45], [-40, -68], [20, -72], [68, -46],
@@ -341,7 +382,7 @@ stampBtn?.addEventListener('click', () => {
 });
 
 /* ==========================================================================
-   Project Screenshot Switcher + ShipSafe Cat Mood Flip + Lightbox
+   Project Screenshot Tabs + LLM Dark-Glass Bench Animation + Lightbox
    ========================================================================== */
 
 const dialog = document.getElementById('lightbox-dialog');
@@ -426,20 +467,34 @@ function activateProjectTab(exhibit, tabIndex) {
   });
 
   const captionEl = exhibit.querySelector('[data-exhibit-caption]');
-  if (captionEl && proj.screenshots[tabIndex]) captionEl.textContent = proj.screenshots[tabIndex].caption;
+  if (captionEl) {
+    if (projectId === 'offline-security-llms' && tabIndex === 1) {
+      captionEl.textContent = '2-stage QLoRA distillation (~3,200 traces) — runs locally via Ollama / llama.cpp with zero cloud dependency.';
+      const bench = exhibit.querySelector('[data-benchmark-panel]');
+      if (bench) {
+        bench.classList.remove('is-bar-live');
+        requestAnimationFrame(() => bench.classList.add('is-bar-live'));
+      }
+    } else if (proj.screenshots[tabIndex]) {
+      captionEl.textContent = proj.screenshots[tabIndex].caption;
+    }
+  }
   exhibit.dataset.activeIndex = String(tabIndex);
 
   if (projectId === 'shipsafe') {
     shipsafeSafe = tabIndex === 1;
     exhibit.setAttribute('data-ide-state', shipsafeSafe ? 'safe' : 'danger');
+    const stageWrap = exhibit.closest('[data-ide-stage]');
+    const slide = exhibit.closest('.deck-slide');
+    const theme = shipsafeSafe ? 'emerald' : 'rose';
+    stageWrap?.setAttribute('data-theme', theme);
+    slide?.setAttribute('data-theme', theme);
+
     const pill = document.querySelector('[data-status-pill="shipsafe"]');
-    if (pill) {
-      pill.classList.toggle('is-alert', !shipsafeSafe);
-      pill.classList.toggle('is-emerald', shipsafeSafe);
-      pill.textContent = shipsafeSafe ? 'Verified · 100/100' : 'Blocked · 0/100';
-    }
+    if (pill) pill.textContent = shipsafeSafe ? 'Verified · 100/100' : 'Blocked · 0/100';
+
     if (visibleSlides[activeIdx]?.getAttribute('data-project-id') === 'shipsafe') {
-      updateDeckCat('shipsafe');
+      updateDeckCatAndTheme('shipsafe', { bounce: true });
     }
   }
 }
@@ -459,6 +514,7 @@ document.querySelectorAll('[data-exhibit]').forEach((exhibit) => {
     if (!proj?.screenshots.length) return;
     const explicitIdx = zoomTrigger.getAttribute('data-zoom-index');
     const startIdx = explicitIdx !== null ? Number(explicitIdx) : Number(exhibit.dataset.activeIndex || '0');
+    const safeIdx = Math.min(startIdx, proj.screenshots.length - 1);
     openLightbox(
       proj.screenshots.map((shot) => ({
         project: `${proj.index} / ${proj.name}`,
@@ -468,7 +524,7 @@ document.querySelectorAll('[data-exhibit]').forEach((exhibit) => {
         caption: shot.caption,
         isPaper: shot.frame === 'paper',
       })),
-      startIdx,
+      safeIdx,
     );
   });
 
@@ -488,9 +544,6 @@ document.querySelectorAll('[data-exhibit]').forEach((exhibit) => {
     });
   }
 });
-
-// Set initial alert tint on ShipSafe pill
-document.querySelector('[data-status-pill="shipsafe"]')?.classList.add('is-alert');
 
 document.addEventListener('click', (e) => {
   const zoomAdd = e.target.closest('[data-zoom-additional]');

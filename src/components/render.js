@@ -30,6 +30,18 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+export const PROJECT_THEMES = {
+  'offline-security-llms': { name: 'emerald', color: '#059669' },
+  shipsafe: { name: 'rose', color: '#E11D48', safeName: 'emerald', safeColor: '#059669' },
+  kavach: { name: 'indigo', color: '#4F46E5' },
+  axomquest: { name: 'amber', color: '#EA580C' },
+  astrotrust: { name: 'violet', color: '#7C3AED' },
+  cure: { name: 'cyan', color: '#0284C7' },
+};
+
+const BENTO_THEMES = ['tile-emerald', 'tile-indigo', 'tile-amber', 'tile-violet'];
+const SKILL_THEMES = ['skill-emerald', 'skill-indigo', 'skill-amber'];
+
 const EXPAND_ICON = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2l-4.5 4.5M2 14l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CLOSE_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke-linecap="round"/></svg>`;
 const MENU_ICON = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 5.5h13M2.5 12.5h13" stroke-linecap="round"/></svg>`;
@@ -60,10 +72,7 @@ function renderHeroHeadline(text) {
   const target = 'secure AI systems';
   const idx = text.toLowerCase().indexOf(target.toLowerCase());
   if (idx === -1) return esc(text);
-  const before = text.slice(0, idx);
-  const match = text.slice(idx, idx + target.length);
-  const after = text.slice(idx + target.length);
-  return `${esc(before)}<span class="headline-mark">${esc(match)}</span>${esc(after)}`;
+  return `${esc(text.slice(0, idx))}<span class="headline-mark">${esc(text.slice(idx, idx + target.length))}</span>${esc(text.slice(idx + target.length))}`;
 }
 
 function renderActionLinks(links) {
@@ -75,7 +84,7 @@ function renderActionLinks(links) {
         href="${esc(link.url)}"
         target="_blank"
         rel="noopener noreferrer"
-        class="btn btn-sm ${link.primary ? 'btn-primary' : 'btn-ghost'}"
+        class="btn btn-sm ${link.primary ? 'btn-accent' : 'btn-ghost'}"
       >
         ${esc(link.label)} <span aria-hidden="true">↗</span>
       </a>`,
@@ -83,86 +92,155 @@ function renderActionLinks(links) {
     .join('');
 }
 
-function renderBenchmarkPanel(proj) {
+function renderLlmShowcase(proj) {
   const b = proj.benchmark;
-  if (!b) return '';
+  const hfShot = proj.screenshots[0];
   const total = b.exactTotal || b.models.reduce((acc, m) => acc + m.downloads, 0);
   const domains = Array.from({ length: b.domainsTotal }, (_, i) => i + 1);
   const firstFeed = GUARDRAIL_FEED_STATES[0];
 
   return `
-    <div class="telemetry-panel" data-benchmark-panel>
-      <div class="telemetry-head">
-        <span class="mono-label">${esc(b.heading)}</span>
-        <span class="studio-badge">${esc(b.evalLabel)}</span>
-      </div>
-
-      <div class="guardrail-feed" data-guardrail-feed data-tone="${esc(firstFeed.tone)}" aria-live="off">
-        <span class="feed-dot" aria-hidden="true"></span>
-        <span class="feed-kicker">GUARDRAIL</span>
-        <span class="feed-text" data-feed-text>
-          <span class="feed-signal">${esc(firstFeed.signal)}</span>
-          <span aria-hidden="true">→</span>
-          <span class="feed-action">${esc(firstFeed.action)}</span>
-        </span>
-      </div>
-
-      <div class="telemetry-metric">
-        <div class="telemetry-gain">
-          <span class="gain-value">${esc(b.gainLabel)}</span>
-          <span class="gain-note">vs. base model · AppSec eval</span>
-        </div>
-        <div class="bar-compare" role="img" aria-label="Distilled model beat base model by ${esc(b.gainLabel)} on the ${esc(b.evalLabel)}">
-          <div class="bar-row">
-            <span class="bar-label">Base</span>
-            <span class="bar-track"><span class="bar-fill bar-fill-base" style="--target-scale: 0.62"></span></span>
-            <span class="bar-val">Baseline</span>
+    <div class="stage-backdrop" data-theme="emerald">
+      <div class="frame-shell frame-llm" data-exhibit="${esc(proj.id)}">
+        <div class="frame-bar">
+          <div class="chrome-left">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="seg-control" role="tablist" aria-label="Offline Security LLMs views">
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                id="tab-${esc(proj.id)}-0"
+                tabindex="0"
+                aria-selected="true"
+                aria-controls="panel-${esc(proj.id)}-0"
+                data-exhibit-tab="0"
+              >
+                HF Model Card
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                id="tab-${esc(proj.id)}-1"
+                tabindex="-1"
+                aria-selected="false"
+                aria-controls="panel-${esc(proj.id)}-1"
+                data-exhibit-tab="1"
+              >
+                Benchmark &amp; CLI
+              </button>
+            </div>
           </div>
-          <div class="bar-row">
-            <span class="bar-label">Distilled</span>
-            <span class="bar-track">
-              <span class="bar-fill bar-fill-base" style="--target-scale: 0.62"></span>
-              <span class="bar-fill bar-fill-delta" style="left: 62%; width: 24%; --target-scale: 1"></span>
-            </span>
-            <span class="bar-val is-emerald">${esc(b.gainLabel)}</span>
+          <button
+            type="button"
+            class="zoom-btn"
+            data-zoom-project="${esc(proj.id)}"
+            data-zoom-index="0"
+            aria-label="Zoom Hugging Face model card"
+          >
+            ${EXPAND_ICON} <span>Zoom</span>
+          </button>
+        </div>
+
+        <div class="llm-stage">
+          <div
+            class="frame-panel"
+            id="panel-${esc(proj.id)}-0"
+            role="tabpanel"
+            aria-labelledby="tab-${esc(proj.id)}-0"
+            data-exhibit-panel="0"
+          >
+            <button
+              type="button"
+              class="media-trigger desktop-canvas is-paper"
+              data-zoom-project="${esc(proj.id)}"
+              data-zoom-index="0"
+              aria-label="Inspect ${esc(proj.name)} Hugging Face model card full size"
+            >
+              <img
+                src="${hfShot.src}"
+                width="${hfShot.width}"
+                height="${hfShot.height}"
+                alt="${esc(hfShot.caption)}"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
           </div>
-        </div>
-      </div>
 
-      <div class="telemetry-block">
-        <div class="block-row">
-          <span class="mono-label">Security Domains Won</span>
-          <span class="mono-emerald">${b.domainsWon}/${b.domainsTotal}</span>
-        </div>
-        <div class="domain-grid" role="img" aria-label="${b.domainsWon} of ${b.domainsTotal} security domains won">
-          ${domains.map((n) => `<span class="domain-cell">D${n}</span>`).join('')}
-        </div>
-      </div>
+          <div
+            class="frame-panel"
+            id="panel-${esc(proj.id)}-1"
+            role="tabpanel"
+            aria-labelledby="tab-${esc(proj.id)}-1"
+            hidden
+            data-exhibit-panel="1"
+          >
+            <div class="dark-bench" data-benchmark-panel>
+              <div class="guardrail-feed" data-guardrail-feed data-tone="${esc(firstFeed.tone)}" aria-live="off">
+                <span class="feed-dot" aria-hidden="true"></span>
+                <span class="feed-kicker">GUARDRAIL</span>
+                <span class="feed-text" data-feed-text>
+                  <span class="feed-signal">${esc(firstFeed.signal)}</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="feed-action">${esc(firstFeed.action)}</span>
+                </span>
+              </div>
 
-      <div class="telemetry-block is-last">
-        <div class="block-row">
-          <span class="mono-label">Monthly HF Downloads</span>
-          <span class="mono-strong">${esc(b.totalDownloads)}</span>
-        </div>
-        <div class="split-list">
-          ${b.models
-            .map((m) => {
-              const pct = total > 0 ? Math.round((m.downloads / total) * 1000) / 10 : 0;
-              return `
-              <div class="split-item">
-                <div class="split-top">
-                  <span class="split-name">${esc(m.name)}</span>
-                  <span class="mono-strong">${esc(m.downloadsLabel)} <span class="split-pct">(${pct}%)</span></span>
+              <div class="bench-split">
+                <div class="bench-stat">
+                  <span class="gain-value">${esc(b.gainLabel)}</span>
+                  <span class="gain-note">vs. base model · 40-case AppSec eval</span>
                 </div>
-                <span class="bar-track is-slim"><span class="bar-fill bar-fill-ink" style="width: ${pct}%; --target-scale: 1"></span></span>
-              </div>`;
-            })
-            .join('')}
-        </div>
-      </div>
+                <div class="cli-pill">
+                  <span class="cli-prompt">$</span> ollama run mahoraga-4b-sec
+                </div>
+              </div>
 
-      <div class="spec-row">
-        ${b.specs.map((spec) => `<span class="mono-chip">${esc(spec)}</span>`).join('')}
+              <div class="bar-compare" role="img" aria-label="Distilled model beat base model by ${esc(b.gainLabel)} on the ${esc(b.evalLabel)}">
+                <div class="bar-row">
+                  <span class="bar-label">Base</span>
+                  <span class="bar-track"><span class="bar-fill bar-fill-base" style="--target-scale: 0.62"></span></span>
+                  <span class="bar-val">Baseline</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Distilled</span>
+                  <span class="bar-track">
+                    <span class="bar-fill bar-fill-base" style="--target-scale: 0.62"></span>
+                    <span class="bar-fill bar-fill-delta" style="left: 62%; width: 24%; --target-scale: 1"></span>
+                  </span>
+                  <span class="bar-val is-neon">${esc(b.gainLabel)}</span>
+                </div>
+              </div>
+
+              <div class="domain-row">
+                <span class="mono-dark-label">7/7 Domains Won</span>
+                <div class="domain-grid" role="img" aria-label="7 of 7 security domains won">
+                  ${domains.map((n) => `<span class="domain-cell">D${n}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="split-list">
+                ${b.models
+                  .map((m) => {
+                    const pct = total > 0 ? Math.round((m.downloads / total) * 1000) / 10 : 0;
+                    return `
+                    <div class="split-item">
+                      <div class="split-top">
+                        <span class="split-name">${esc(m.name)}</span>
+                        <span class="split-num">${esc(m.downloadsLabel)} <span class="split-pct">(${pct}%)</span></span>
+                      </div>
+                      <span class="bar-track is-slim"><span class="bar-fill bar-fill-neon" style="width: ${pct}%; --target-scale: 1"></span></span>
+                    </div>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="frame-caption" data-exhibit-caption>${esc(hfShot.caption)}</p>
       </div>
     </div>`;
 }
@@ -170,125 +248,10 @@ function renderBenchmarkPanel(proj) {
 function renderIdeToggleFrame(proj) {
   const firstShot = proj.screenshots[0];
   return `
-    <div class="frame-shell frame-ide" data-exhibit="${esc(proj.id)}" data-ide-state="danger">
-      <div class="frame-bar">
-        <div class="seg-control" role="tablist" aria-label="${esc(proj.name)} scan states">
-          ${proj.screenshots
-            .map(
-              (shot, idx) => `
-              <button
-                type="button"
-                role="tab"
-                class="seg-btn"
-                id="tab-${esc(proj.id)}-${idx}"
-                tabindex="${idx === 0 ? '0' : '-1'}"
-                aria-selected="${idx === 0 ? 'true' : 'false'}"
-                aria-controls="panel-${esc(proj.id)}-${idx}"
-                data-exhibit-tab="${idx}"
-              >
-                ${esc(shot.label)}
-              </button>`,
-            )
-            .join('')}
-        </div>
-        <button
-          type="button"
-          class="zoom-btn"
-          data-zoom-project="${esc(proj.id)}"
-          aria-label="Zoom ${esc(proj.name)} screenshot"
-        >
-          ${EXPAND_ICON} <span>Zoom</span>
-        </button>
-      </div>
-      <div class="ide-body">
-        ${proj.screenshots
-          .map(
-            (shot, idx) => `
-            <div
-              class="frame-panel"
-              id="panel-${esc(proj.id)}-${idx}"
-              role="tabpanel"
-              aria-labelledby="tab-${esc(proj.id)}-${idx}"
-              ${idx !== 0 ? 'hidden' : ''}
-              data-exhibit-panel="${idx}"
-            >
-              <button
-                type="button"
-                class="media-trigger ide-canvas"
-                data-zoom-project="${esc(proj.id)}"
-                data-zoom-index="${idx}"
-                aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
-              >
-                <img
-                  src="${shot.src}"
-                  width="${shot.width}"
-                  height="${shot.height}"
-                  alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
-            </div>`,
-          )
-          .join('')}
-      </div>
-      <p class="frame-caption" data-exhibit-caption>${esc(firstShot.caption)}</p>
-    </div>`;
-}
-
-function renderMobileDualFrame(proj) {
-  return `
-    <div class="frame-shell frame-mobile-dual" data-exhibit="${esc(proj.id)}">
-      <div class="frame-bar">
-        <span class="mono-label">${esc(proj.screenshots.map((s) => s.label).join(' · '))}</span>
-        <button
-          type="button"
-          class="zoom-btn"
-          data-zoom-project="${esc(proj.id)}"
-          data-zoom-index="0"
-          aria-label="Inspect ${esc(proj.name)} screenshots"
-        >
-          ${EXPAND_ICON} <span>Zoom</span>
-        </button>
-      </div>
-      <div class="phone-pair">
-        ${proj.screenshots
-          .map(
-            (shot, idx) => `
-            <figure class="phone-unit phone-unit-${idx}">
-              <button
-                type="button"
-                class="phone-bezel media-trigger"
-                data-zoom-project="${esc(proj.id)}"
-                data-zoom-index="${idx}"
-                aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
-              >
-                <span class="phone-notch" aria-hidden="true"></span>
-                <img
-                  src="${shot.src}"
-                  width="${shot.width}"
-                  height="${shot.height}"
-                  alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
-              <figcaption class="phone-label">${esc(shot.label)}</figcaption>
-            </figure>`,
-          )
-          .join('')}
-      </div>
-    </div>`;
-}
-
-function renderDesktopTabsFrame(proj) {
-  const firstShot = proj.screenshots[0];
-  return `
-    <div class="frame-shell frame-desktop" data-exhibit="${esc(proj.id)}">
-      <div class="frame-bar">
-        <div class="chrome-left">
-          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <div class="seg-control" role="tablist" aria-label="${esc(proj.name)} views">
+    <div class="stage-backdrop" data-theme="rose" data-ide-stage>
+      <div class="frame-shell frame-ide" data-exhibit="${esc(proj.id)}" data-ide-state="danger">
+        <div class="frame-bar">
+          <div class="seg-control" role="tablist" aria-label="${esc(proj.name)} scan states">
             ${proj.screenshots
               .map(
                 (shot, idx) => `
@@ -307,54 +270,176 @@ function renderDesktopTabsFrame(proj) {
               )
               .join('')}
           </div>
+          <button
+            type="button"
+            class="zoom-btn"
+            data-zoom-project="${esc(proj.id)}"
+            aria-label="Zoom ${esc(proj.name)} screenshot"
+          >
+            ${EXPAND_ICON} <span>Zoom</span>
+          </button>
         </div>
-        <button
-          type="button"
-          class="zoom-btn"
-          data-zoom-project="${esc(proj.id)}"
-          aria-label="Zoom ${esc(proj.name)} screenshot"
-        >
-          ${EXPAND_ICON} <span>Zoom</span>
-        </button>
-      </div>
-      <div class="desktop-stage">
-        ${proj.screenshots
-          .map(
-            (shot, idx) => `
-            <div
-              class="frame-panel"
-              id="panel-${esc(proj.id)}-${idx}"
-              role="tabpanel"
-              aria-labelledby="tab-${esc(proj.id)}-${idx}"
-              ${idx !== 0 ? 'hidden' : ''}
-              data-exhibit-panel="${idx}"
-            >
-              <button
-                type="button"
-                class="media-trigger desktop-canvas ${shot.frame === 'paper' ? 'is-paper' : ''}"
-                data-zoom-project="${esc(proj.id)}"
-                data-zoom-index="${idx}"
-                aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
+        <div class="ide-body">
+          ${proj.screenshots
+            .map(
+              (shot, idx) => `
+              <div
+                class="frame-panel"
+                id="panel-${esc(proj.id)}-${idx}"
+                role="tabpanel"
+                aria-labelledby="tab-${esc(proj.id)}-${idx}"
+                ${idx !== 0 ? 'hidden' : ''}
+                data-exhibit-panel="${idx}"
               >
-                <img
-                  src="${shot.src}"
-                  width="${shot.width}"
-                  height="${shot.height}"
-                  alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
-            </div>`,
-          )
-          .join('')}
+                <button
+                  type="button"
+                  class="media-trigger ide-canvas"
+                  data-zoom-project="${esc(proj.id)}"
+                  data-zoom-index="${idx}"
+                  aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
+                >
+                  <img
+                    src="${shot.src}"
+                    width="${shot.width}"
+                    height="${shot.height}"
+                    alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>`,
+            )
+            .join('')}
+        </div>
+        <p class="frame-caption" data-exhibit-caption>${esc(firstShot.caption)}</p>
       </div>
-      <p class="frame-caption" data-exhibit-caption>${esc(firstShot.caption)}</p>
+    </div>`;
+}
+
+function renderMobileDualFrame(proj) {
+  return `
+    <div class="stage-backdrop" data-theme="amber">
+      <div class="frame-shell frame-mobile-dual" data-exhibit="${esc(proj.id)}">
+        <div class="frame-bar">
+          <span class="mono-label">${esc(proj.screenshots.map((s) => s.label).join(' · '))}</span>
+          <button
+            type="button"
+            class="zoom-btn"
+            data-zoom-project="${esc(proj.id)}"
+            data-zoom-index="0"
+            aria-label="Inspect ${esc(proj.name)} screenshots"
+          >
+            ${EXPAND_ICON} <span>Zoom</span>
+          </button>
+        </div>
+        <div class="phone-pair">
+          ${proj.screenshots
+            .map(
+              (shot, idx) => `
+              <figure class="phone-unit phone-unit-${idx}">
+                <button
+                  type="button"
+                  class="phone-bezel media-trigger"
+                  data-zoom-project="${esc(proj.id)}"
+                  data-zoom-index="${idx}"
+                  aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
+                >
+                  <span class="phone-notch" aria-hidden="true"></span>
+                  <img
+                    src="${shot.src}"
+                    width="${shot.width}"
+                    height="${shot.height}"
+                    alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="phone-label">${esc(shot.label)}</figcaption>
+              </figure>`,
+            )
+            .join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDesktopTabsFrame(proj) {
+  const firstShot = proj.screenshots[0];
+  const theme = PROJECT_THEMES[proj.id]?.name || 'indigo';
+  return `
+    <div class="stage-backdrop" data-theme="${esc(theme)}">
+      <div class="frame-shell frame-desktop" data-exhibit="${esc(proj.id)}">
+        <div class="frame-bar">
+          <div class="chrome-left">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="seg-control" role="tablist" aria-label="${esc(proj.name)} views">
+              ${proj.screenshots
+                .map(
+                  (shot, idx) => `
+                  <button
+                    type="button"
+                    role="tab"
+                    class="seg-btn"
+                    id="tab-${esc(proj.id)}-${idx}"
+                    tabindex="${idx === 0 ? '0' : '-1'}"
+                    aria-selected="${idx === 0 ? 'true' : 'false'}"
+                    aria-controls="panel-${esc(proj.id)}-${idx}"
+                    data-exhibit-tab="${idx}"
+                  >
+                    ${esc(shot.label)}
+                  </button>`,
+                )
+                .join('')}
+            </div>
+          </div>
+          <button
+            type="button"
+            class="zoom-btn"
+            data-zoom-project="${esc(proj.id)}"
+            aria-label="Zoom ${esc(proj.name)} screenshot"
+          >
+            ${EXPAND_ICON} <span>Zoom</span>
+          </button>
+        </div>
+        <div class="desktop-stage">
+          ${proj.screenshots
+            .map(
+              (shot, idx) => `
+              <div
+                class="frame-panel"
+                id="panel-${esc(proj.id)}-${idx}"
+                role="tabpanel"
+                aria-labelledby="tab-${esc(proj.id)}-${idx}"
+                ${idx !== 0 ? 'hidden' : ''}
+                data-exhibit-panel="${idx}"
+              >
+                <button
+                  type="button"
+                  class="media-trigger desktop-canvas ${shot.frame === 'paper' ? 'is-paper' : ''}"
+                  data-zoom-project="${esc(proj.id)}"
+                  data-zoom-index="${idx}"
+                  aria-label="Inspect ${esc(proj.name)} ${esc(shot.label)} full size"
+                >
+                  <img
+                    src="${shot.src}"
+                    width="${shot.width}"
+                    height="${shot.height}"
+                    alt="${esc(`${proj.name} — ${shot.label}: ${shot.caption}`)}"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>`,
+            )
+            .join('')}
+        </div>
+        <p class="frame-caption" data-exhibit-caption>${esc(firstShot.caption)}</p>
+      </div>
     </div>`;
 }
 
 function renderProjectVisual(proj) {
-  if (proj.visualType === 'benchmark-panel') return renderBenchmarkPanel(proj);
+  if (proj.visualType === 'benchmark-panel') return renderLlmShowcase(proj);
   if (proj.visualType === 'ide-toggle') return renderIdeToggleFrame(proj);
   if (proj.visualType === 'mobile-dual') return renderMobileDualFrame(proj);
   return renderDesktopTabsFrame(proj);
@@ -464,6 +549,11 @@ export function renderHero() {
   if (!hero) return;
 
   hero.innerHTML = `
+    <div class="pastel-mesh" aria-hidden="true">
+      <span class="mesh-blob mesh-coral"></span>
+      <span class="mesh-blob mesh-mint"></span>
+      <span class="mesh-blob mesh-indigo"></span>
+    </div>
     <div class="hero-dots" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-left">
@@ -516,7 +606,7 @@ export function renderHero() {
         <dl class="proof-bento" id="proof-bento" aria-label="Proof-of-work metrics">
           ${HERO_PROOFS.map(
             (item, idx) => `
-            <div class="bento-tile ${idx === 0 ? 'is-featured' : ''}">
+            <div class="bento-tile ${BENTO_THEMES[idx] || ''}">
               <dd class="bento-value" data-count-target="${esc(item.value)}">${esc(item.value)}</dd>
               <dt class="bento-label">${esc(item.label)}</dt>
               <dd class="bento-detail">${esc(item.detail)}</dd>
@@ -548,6 +638,7 @@ export function renderWork() {
   if (!section) return;
   const firstId = FEATURED_PROJECTS[0].id;
   const firstNote = CAT_PRESENTER_NOTES[firstId];
+  const firstTheme = PROJECT_THEMES[firstId]?.name || 'emerald';
 
   section.innerHTML = `
     <div class="container">
@@ -584,6 +675,7 @@ export function renderWork() {
             <div class="slide-pills" role="tablist" aria-label="Project slides">
               ${FEATURED_PROJECTS.map((proj, idx) => {
                 const note = CAT_PRESENTER_NOTES[proj.id];
+                const t = PROJECT_THEMES[proj.id]?.name || 'emerald';
                 return `
                   <button
                     type="button"
@@ -592,6 +684,7 @@ export function renderWork() {
                     aria-selected="${idx === 0 ? 'true' : 'false'}"
                     data-slide-go="${esc(proj.id)}"
                     data-category="${esc(proj.category)}"
+                    data-theme="${esc(t)}"
                   >
                     ${esc(note?.pillLabel || `${proj.index} ${proj.name}`)}
                   </button>`;
@@ -605,29 +698,32 @@ export function renderWork() {
             </div>
           </div>
 
-          <div class="deck-presenter" aria-live="polite">
-            <div class="speech-bubble presenter-bubble" data-bubble="deck">
+          <div class="deck-presenter" id="deck-presenter" data-theme="${esc(firstTheme)}" aria-live="polite">
+            <div class="speech-bubble presenter-bubble" data-bubble="deck" id="deck-bubble">
               <span id="deck-cat-quote">${esc(firstNote.quote)}</span>
             </div>
-            <div class="presenter-cat-mount">
+            <div class="presenter-cat-mount" id="presenter-cat-mount">
               ${renderCatSVG({ mood: firstNote.mood, id: 'deck' })}
             </div>
           </div>
 
-          <div class="deck-stage" id="deck-stage" role="region" aria-label="Featured project slides">
-            ${FEATURED_PROJECTS.map(
-              (proj, idx) => `
+          <div class="deck-stage" id="deck-stage" data-dir="forward" role="region" aria-label="Featured project slides">
+            ${FEATURED_PROJECTS.map((proj, idx) => {
+              const t = PROJECT_THEMES[proj.id]?.name || 'emerald';
+              return `
               <article
                 class="deck-slide ${idx === 0 ? 'is-active' : ''}"
                 id="project-${esc(proj.id)}"
                 data-project-id="${esc(proj.id)}"
                 data-category="${esc(proj.category)}"
+                data-theme="${esc(t)}"
                 data-state="${idx === 0 ? 'active' : 'next'}"
               >
                 <div class="slide-card">
+                  <div class="slide-accent-bar" aria-hidden="true"></div>
                   <div class="slide-info">
                     <div class="project-meta">
-                      <span class="mono-index">${esc(proj.index)} / 0${FEATURED_PROJECTS.length}</span>
+                      <span class="slide-idx-pill">${esc(proj.index)} / 0${FEATURED_PROJECTS.length}</span>
                       <span class="studio-badge">${esc(proj.period)}</span>
                       <span class="status-stamp" data-status-pill="${esc(proj.id)}">${esc(proj.status)}</span>
                     </div>
@@ -641,7 +737,7 @@ export function renderWork() {
                     </ul>
 
                     <div class="tag-row" aria-label="Technologies used">
-                      ${proj.technologies.map((t) => `<span class="tech-tag">${esc(t)}</span>`).join('')}
+                      ${proj.technologies.map((tech) => `<span class="tech-tag">${esc(tech)}</span>`).join('')}
                     </div>
 
                     <div class="project-links">
@@ -653,8 +749,8 @@ export function renderWork() {
                     ${renderProjectVisual(proj)}
                   </div>
                 </div>
-              </article>`,
-            ).join('')}
+              </article>`;
+            }).join('')}
           </div>
 
           <div class="mobile-dots" id="mobile-dots" aria-label="Slide position"></div>
@@ -669,10 +765,11 @@ export function renderWork() {
         </div>
         <div class="also-built-list">
           ${ADDITIONAL_PROJECTS.map(
-            (proj) => `
-            <article class="also-row" id="project-${esc(proj.id)}">
+            (proj, i) => `
+            <article class="also-row ${i === 0 ? 'also-cyan' : 'also-amber'}" id="project-${esc(proj.id)}">
               <div class="also-main">
                 <div class="also-title-line">
+                  <span class="also-dot" aria-hidden="true"></span>
                   <h4 class="also-name">${esc(proj.name)}</h4>
                   <span class="studio-badge">${esc(proj.period)}</span>
                 </div>
@@ -729,72 +826,77 @@ export function renderResearch() {
       </div>
 
       <div class="research-grid">
-        ${RESEARCH_PAPERS.map(
-          (paper) => `
-          <article class="studio-card research-card reveal">
-            <div class="project-meta">
-              <span class="mono-index">${esc(paper.index)}</span>
-              <span class="studio-badge">${esc(paper.year)}</span>
-              <span class="status-stamp is-emerald">DOI ${esc(paper.doi)}</span>
+        ${RESEARCH_PAPERS.map((paper, idx) => {
+          const theme = idx === 0 ? 'indigo' : 'violet';
+          return `
+          <article class="studio-card research-card reveal" data-theme="${theme}">
+            <div class="research-head-wash">
+              <div class="project-meta">
+                <span class="slide-idx-pill">${esc(paper.index)}</span>
+                <span class="studio-badge">${esc(paper.year)}</span>
+                <span class="status-stamp">DOI ${esc(paper.doi)}</span>
+              </div>
+              <h3 class="research-title">${esc(paper.title)}</h3>
             </div>
 
-            <h3 class="research-title">${esc(paper.title)}</h3>
-            <p class="research-summary">${esc(paper.summary)}</p>
-            <p class="research-highlight"><strong>Key result:</strong> ${esc(paper.highlight)}</p>
-            <p class="research-note"><strong>Scope:</strong> ${esc(paper.limitation)}</p>
+            <div class="research-body">
+              <p class="research-summary">${esc(paper.summary)}</p>
+              <p class="research-highlight"><strong>Key result:</strong> ${esc(paper.highlight)}</p>
+              <p class="research-note"><strong>Scope:</strong> ${esc(paper.limitation)}</p>
 
-            ${
-              paper.chart
-                ? `<button
-                    type="button"
-                    class="chart-thumb media-trigger"
-                    data-zoom-chart="${esc(paper.index)}"
-                    aria-label="Inspect ${esc(paper.index)} evaluation figure"
-                  >
-                    <img
-                      src="${paper.chart.src}"
-                      width="${paper.chart.width}"
-                      height="${paper.chart.height}"
-                      alt="${esc(paper.chart.alt)}"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span class="chart-thumb-label">${EXPAND_ICON} Inspect figure</span>
-                  </button>`
-                : ''
-            }
+              ${
+                paper.chart
+                  ? `<button
+                      type="button"
+                      class="chart-thumb media-trigger"
+                      data-zoom-chart="${esc(paper.index)}"
+                      aria-label="Inspect ${esc(paper.index)} evaluation figure"
+                    >
+                      <img
+                        src="${paper.chart.src}"
+                        width="${paper.chart.width}"
+                        height="${paper.chart.height}"
+                        alt="${esc(paper.chart.alt)}"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="chart-thumb-label">${EXPAND_ICON} Inspect figure</span>
+                    </button>`
+                  : ''
+              }
 
-            <div class="project-links">
-              <a href="${esc(paper.doiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                Zenodo Paper ↗
-              </a>
-              ${
-                paper.artifactDoiUrl
-                  ? `<a href="${esc(paper.artifactDoiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-                      Artifact DOI ↗
-                    </a>`
-                  : ''
-              }
-              <a href="${esc(paper.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                Code &amp; Data ↗
-              </a>
-              ${
-                paper.modelUrl
-                  ? `<a href="${esc(paper.modelUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                      HF Model ↗
-                    </a>`
-                  : ''
-              }
-              ${
-                paper.datasetUrl
-                  ? `<a href="${esc(paper.datasetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                      HF Dataset ↗
-                    </a>`
-                  : ''
-              }
+              <div class="project-links">
+                <a href="${esc(paper.doiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-sm">
+                  Zenodo Paper ↗
+                </a>
+                ${
+                  paper.artifactDoiUrl
+                    ? `<a href="${esc(paper.artifactDoiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                        Artifact DOI ↗
+                      </a>`
+                    : ''
+                }
+                <a href="${esc(paper.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                  Code &amp; Data ↗
+                </a>
+                ${
+                  paper.modelUrl
+                    ? `<a href="${esc(paper.modelUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                        HF Model ↗
+                      </a>`
+                    : ''
+                }
+                ${
+                  paper.datasetUrl
+                    ? `<a href="${esc(paper.datasetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                        HF Dataset ↗
+                      </a>`
+                    : ''
+                }
+              </div>
             </div>
-          </article>`,
-        ).join('')}
+          </article>`;
+        }).join('')}
       </div>
     </div>`;
 }
@@ -814,8 +916,10 @@ export function renderExperienceAndEducation() {
       </div>
 
       <div class="ledger-grid">
-        <div class="studio-card ledger-card reveal">
-          <h3 class="mono-label col-title">${esc(SECTIONS.experience.experienceHeading)}</h3>
+        <div class="studio-card ledger-card reveal" data-theme="emerald">
+          <div class="ledger-head-wash">
+            <h3 class="mono-label col-title">${esc(SECTIONS.experience.experienceHeading)}</h3>
+          </div>
           <div class="ledger-list">
             ${EXPERIENCE.map(
               (item) => `
@@ -831,8 +935,10 @@ export function renderExperienceAndEducation() {
           </div>
         </div>
 
-        <div class="studio-card ledger-card reveal">
-          <h3 class="mono-label col-title">${esc(SECTIONS.experience.educationHeading)}</h3>
+        <div class="studio-card ledger-card reveal" data-theme="indigo">
+          <div class="ledger-head-wash">
+            <h3 class="mono-label col-title">${esc(SECTIONS.experience.educationHeading)}</h3>
+          </div>
           <div class="ledger-list">
             ${EDUCATION.map(
               (edu) => `
@@ -866,13 +972,14 @@ export function renderSkills() {
 
       <div class="skills-grid">
         ${SKILL_CATEGORIES.map(
-          (cat) => `
-          <div class="studio-card skill-card reveal">
+          (cat, idx) => `
+          <div class="studio-card skill-card ${SKILL_THEMES[idx] || ''} reveal" style="--reveal-delay: ${idx * 65}ms">
             <div class="skill-card-head">
+              <span class="skill-dot" aria-hidden="true"></span>
               <span class="mono-index">${esc(cat.index)}</span>
               <h3 class="skill-title">${esc(cat.category)}</h3>
             </div>
-            <div class="tag-row">
+            <div class="tag-row skill-tags">
               ${cat.items.map((item) => `<span class="skill-pill">${esc(item)}</span>`).join('')}
             </div>
           </div>`,
@@ -888,9 +995,13 @@ export function renderContact() {
   const profileChannels = CONTACT_CHANNELS.filter((c) => !c.download && c.label !== 'Email');
 
   section.innerHTML = `
+    <div class="pastel-mesh mesh-contact" aria-hidden="true">
+      <span class="mesh-blob mesh-coral-sm"></span>
+      <span class="mesh-blob mesh-mint-sm"></span>
+      <span class="mesh-blob mesh-indigo-sm"></span>
+    </div>
     <div class="container">
       <div class="contact-card reveal" id="contact-finale-card">
-        <!-- Rubber Stamp Overlay (slams in when approved) -->
         <div class="paw-stamp" id="paw-stamp" aria-hidden="true">
           <div class="stamp-ring">
             ${PAW_PRINT_SVG}

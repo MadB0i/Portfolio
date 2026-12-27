@@ -11,6 +11,7 @@ import astrotrustTaxonomy from '../assets/projects/astrotrust-taxonomy.webp';
 import cureXray from '../assets/projects/cure-xray.webp';
 import cureStorage from '../assets/projects/cure-storage.webp';
 import pehredarDashboard from '../assets/projects/pehredar-dashboard.webp';
+import llmHfMahoraga from '../assets/projects/llm-hf-mahoraga.webp';
 
 export const PROFILE = {
   name: 'Rupjyoti Talukdar',
@@ -213,7 +214,16 @@ export const FEATURED_PROJECTS = [
       { label: 'Coding Agent Security 3B', url: 'https://huggingface.co/MadB0i/coding-agent-security-3b-GGUF' },
       { label: 'GitHub Repo', url: 'https://github.com/MadB0i/coding-agent-security' },
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        label: 'HF Model Card',
+        src: llmHfMahoraga,
+        width: 1280,
+        height: 744,
+        frame: 'paper',
+        caption: 'Live Hugging Face model card for Mahoraga-4B-Sec-Distill-GGUF — 4B Q4_K_M (2.5 GB), +20.3 pts on 40-case AppSec eval, Apache-2.0.',
+      },
+    ],
   },
   {
     id: 'shipsafe',
@@ -609,6 +619,12 @@ export const RESEARCH_PAPERS = [
       'Multi-cohort audit across N=93 SHA-256 hashed sessions (frontier LLMs, 5 Indian astrology apps, and local Qwen2.5 runs) plus static APK disassembly.',
     highlight: 'All 6 live app sessions (100%) exhibited billing/UX pressure patterns; static APK analysis surfaced privacy concerns including 787 manifest <queries> entries.',
     limitation: 'Live commercial audit covers N=6 sessions across 5 apps; awaits multi-rater adjudication.',
-    chart: null,
+    chart: {
+      src: astrotrustCohort,
+      width: 1440,
+      height: 926,
+      alt: 'AstroTrust four-cohort evaluation across N=93 sessions contrasting chat calibration against CCPA 2023 dark-pattern prevalence',
+      caption: 'Four-cohort comparison across 93 sessions: consumer astrology apps show 100% dark-pattern prevalence despite calibrated chat text.',
+    },
   },
 ];

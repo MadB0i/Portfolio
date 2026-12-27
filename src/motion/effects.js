@@ -12,42 +12,57 @@ function formatMetric(val, meta) {
   return `${meta.useCommas ? rounded.toLocaleString('en-US') : rounded}${meta.suffix}`;
 }
 
-export function initMotion() {
+export function initMotion({ onScrollFrame } = {}) {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* 1. Hide welcome curtain cleanly after animation */
+  /* 1. Dismiss opening welcome curtain cleanly */
   const curtain = document.getElementById('welcome-curtain');
   if (curtain) {
-    if (prefersReduced) {
-      curtain.classList.add('is-done');
-    } else {
-      window.setTimeout(() => curtain.classList.add('is-done'), 960);
-    }
+    if (prefersReduced) curtain.classList.add('is-done');
+    else window.setTimeout(() => curtain.classList.add('is-done'), 880);
   }
 
-  /* 2. Vermilion scroll progress hairline */
+  /* 2. Cached scroll metrics (ZERO getBoundingClientRect inside scroll!) */
   const progressBar = document.getElementById('scroll-progress');
-  let scrollTicking = false;
-  const updateBar = () => {
-    if (progressBar) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
-    }
-    scrollTicking = false;
+  let maxScroll = 1;
+  const refreshScrollBounds = () => {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   };
+  refreshScrollBounds();
+
+  let resizeTimer = 0;
   window.addEventListener(
-    'scroll',
+    'resize',
     () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      requestAnimationFrame(updateBar);
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(refreshScrollBounds, 120);
     },
     { passive: true },
   );
-  updateBar();
 
-  /* 3. Scroll-triggered reveals */
+  let rafPending = false;
+  const onFrame = () => {
+    rafPending = false;
+    const y = window.scrollY;
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, y / maxScroll))})`;
+    }
+    if (onScrollFrame) onScrollFrame(y);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(onFrame);
+    },
+    { passive: true },
+  );
+  onFrame();
+
+  /* 3. Staggered Scroll Reveals */
   const reveals = [...document.querySelectorAll('.reveal')];
   if (!prefersReduced && 'IntersectionObserver' in window && reveals.length) {
     document.documentElement.classList.add('has-observer');
@@ -63,7 +78,7 @@ export function initMotion() {
           revObs.unobserve(e.target);
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' },
     );
     reveals.forEach((el) => {
       if (!el.classList.contains('is-visible')) revObs.observe(el);
@@ -72,7 +87,7 @@ export function initMotion() {
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* 4. Metric count-up on Hero Bento */
+  /* 4. Hero Metric Count-Up */
   if (!prefersReduced && 'IntersectionObserver' in window) {
     const bento = document.getElementById('proof-bento');
     const counters = [...document.querySelectorAll('[data-count-target]')];
@@ -81,8 +96,8 @@ export function initMotion() {
       const run = () => {
         if (ran) return;
         ran = true;
-        const duration = 1000;
         const start = performance.now();
+        const duration = 950;
         const items = counters
           .map((el) => ({ el, meta: parseMetricValue(el.getAttribute('data-count-target')) }))
           .filter((x) => x.meta);
@@ -109,34 +124,46 @@ export function initMotion() {
     }
   }
 
-  /* 5. Cat eye-tracking pupils (clamped, desktop fine pointer only) */
+  /* 5. Clamped Eye-Tracking Pupils (rAF-throttled, desktop only) */
   if (finePointer && !prefersReduced) {
-    const cats = () => [...document.querySelectorAll('[data-cat]:not(.is-sleep)')];
+    let mouseX = 0;
+    let mouseY = 0;
+    let eyeTick = false;
+    const catEls = [...document.querySelectorAll('[data-cat]:not(.is-sleep)')];
+    const updateEyes = () => {
+      eyeTick = false;
+      const vh = window.innerHeight;
+      catEls.forEach((cat) => {
+        const rect = cat.getBoundingClientRect();
+        if (rect.width === 0 || rect.bottom < -60 || rect.top > vh + 60) return;
+        const cx = rect.left + rect.width * 0.47;
+        const cy = rect.top + rect.height * 0.37;
+        const dx = mouseX - cx;
+        const dy = mouseY - cy;
+        const angle = Math.atan2(dy, dx);
+        const dist = Math.min(1, Math.hypot(dx, dy) / 260);
+        const px = (Math.cos(angle) * 3.4 * dist).toFixed(2);
+        const py = (Math.sin(angle) * 2.4 * dist).toFixed(2);
+        cat.querySelectorAll('[data-pupil]').forEach((p) => {
+          p.style.setProperty('--px', `${px}px`);
+          p.style.setProperty('--py', `${py}px`);
+        });
+      });
+    };
     window.addEventListener(
       'pointermove',
       (e) => {
-        cats().forEach((cat) => {
-          const rect = cat.getBoundingClientRect();
-          if (rect.width === 0 || rect.bottom < -60 || rect.top > window.innerHeight + 60) return;
-          const cx = rect.left + rect.width * 0.47;
-          const cy = rect.top + rect.height * 0.37;
-          const dx = e.clientX - cx;
-          const dy = e.clientY - cy;
-          const angle = Math.atan2(dy, dx);
-          const dist = Math.min(1, Math.hypot(dx, dy) / 260);
-          const px = (Math.cos(angle) * 3.4 * dist).toFixed(2);
-          const py = (Math.sin(angle) * 2.4 * dist).toFixed(2);
-          cat.querySelectorAll('[data-pupil]').forEach((p) => {
-            p.style.setProperty('--px', `${px}px`);
-            p.style.setProperty('--py', `${py}px`);
-          });
-        });
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (eyeTick) return;
+        eyeTick = true;
+        requestAnimationFrame(updateEyes);
       },
       { passive: true },
     );
   }
 
-  /* 6. Live Guardrail Feed inside #1 Offline LLMs telemetry panel */
+  /* 6. Guardrail Feed Cycler inside Slide 01 Dark-Glass Benchmark tab */
   const feedEl = document.querySelector('[data-guardrail-feed]');
   const feedText = feedEl?.querySelector('[data-feed-text]');
   if (feedEl && feedText && !prefersReduced) {
@@ -152,11 +179,12 @@ export function initMotion() {
         if (sig) sig.textContent = next.signal;
         if (act) act.textContent = next.action;
         feedText.classList.remove('is-swapping');
-      }, 170);
-    }, 2800);
+      }, 160);
+    }, 2900);
   }
 
   return {
+    refreshBounds: refreshScrollBounds,
     scrollTo(target) {
       const el = typeof target === 'string' ? document.querySelector(target) : target;
       if (!el) return;
