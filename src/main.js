@@ -10,16 +10,18 @@ import {
 import {
   renderChrome,
   renderHero,
+  renderMarquee,
   renderWork,
   renderResearch,
   renderExperienceAndEducation,
   renderSkills,
   renderContact,
 } from './components/render.js';
-import { initMotion } from './motion/effects.js';
+import { initMotion, positionGlidePill } from './motion/effects.js';
 
 renderChrome();
 renderHero();
+renderMarquee();
 renderWork();
 renderResearch();
 renderExperienceAndEducation();
@@ -57,20 +59,22 @@ function setupRovingTablist(container, tabSelector, onActivate) {
 }
 
 /* ==========================================================================
-   Category Filtering (smooth opacity transition)
+   Category Filtering (with Gliding Pill + Opacity Transition)
    ========================================================================== */
 
+const filterBar = document.querySelector('.filter-bar');
 const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const projectCards = [...document.querySelectorAll('#projects-container [data-category]')];
 let filterTimer = 0;
 
-function applyCategoryFilter(category, label) {
+function applyCategoryFilter(category, activeBtn) {
   window.clearTimeout(filterTimer);
   filterButtons.forEach((btn) => {
     const active = btn.getAttribute('data-filter') === category;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
+  if (filterBar && activeBtn) positionGlidePill(filterBar, activeBtn);
 
   const matching = [];
   const hiding = [];
@@ -91,19 +95,20 @@ function applyCategoryFilter(category, label) {
     hiding.forEach((card) => {
       if (card.classList.contains('is-filtered-out')) card.hidden = true;
     });
-  }, 190);
+    motion.syncPills();
+  }, 210);
 
-  announce(`Showing ${matching.length} project${matching.length === 1 ? '' : 's'} in ${label}.`);
+  announce(`Showing ${matching.length} project${matching.length === 1 ? '' : 's'} in ${activeBtn.textContent.trim()}.`);
 }
 
 filterButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
-    applyCategoryFilter(btn.getAttribute('data-filter'), btn.textContent.trim());
+    applyCategoryFilter(btn.getAttribute('data-filter'), btn);
   });
 });
 
 /* ==========================================================================
-   Project Screenshot Switcher + Keyboard-Accessible Lightbox (Esc, ← / →)
+   Project Screenshot Switcher + Reactive Aura + Gliding Tabs + Lightbox
    ========================================================================== */
 
 const dialog = document.getElementById('lightbox-dialog');
@@ -188,11 +193,15 @@ function activateProjectTab(exhibit, tabIndex) {
   const proj = FEATURED_PROJECTS.find((p) => p.id === projectId);
   if (!proj) return;
 
-  exhibit.querySelectorAll('[data-exhibit-tab]').forEach((t, idx) => {
+  const tabs = [...exhibit.querySelectorAll('[data-exhibit-tab]')];
+  tabs.forEach((t, idx) => {
     const active = idx === tabIndex;
     t.setAttribute('aria-selected', String(active));
     t.tabIndex = active ? 0 : -1;
   });
+
+  const group = exhibit.querySelector('[data-glide-group]');
+  if (group && tabs[tabIndex]) positionGlidePill(group, tabs[tabIndex]);
 
   exhibit.querySelectorAll('[data-exhibit-panel]').forEach((panel, idx) => {
     panel.hidden = idx !== tabIndex;
@@ -202,6 +211,13 @@ function activateProjectTab(exhibit, tabIndex) {
   if (captionEl && proj.screenshots[tabIndex]) {
     captionEl.textContent = proj.screenshots[tabIndex].caption;
   }
+
+  // Reactive aura for ShipSafe IDE toggle (crimson ↔ emerald)
+  if (projectId === 'shipsafe') {
+    const ideWrap = exhibit.closest('[data-ide-aura]');
+    if (ideWrap) ideWrap.setAttribute('data-ide-aura', tabIndex === 0 ? 'danger' : 'safe');
+  }
+
   exhibit.dataset.activeIndex = String(tabIndex);
 }
 
