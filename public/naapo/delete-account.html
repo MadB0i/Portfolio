@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Delete your data | Naapo: Photo &amp; PDF Resizer</title>
+  <link rel="icon" href="cut-n.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fff;
+      --ink: #101e3a;
+      --text: #334361;
+      --muted: #52637f;
+      --blue: #164ede;
+      --line: #d6dfef;
+      --wash: #f2f6ff;
+      --small: .875rem;
+      --body: 1.0625rem;
+      --lead: 1.25rem;
+      --heading: 1.5rem;
+      --title: clamp(2.25rem, 6vw, 3.5rem);
+      --xs: .5rem;
+      --s: .75rem;
+      --m: 1rem;
+      --l: 1.5rem;
+      --xl: 2.5rem;
+      --xxl: 4rem;
+      --rule: 1px solid var(--line);
+      --radius: .5rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0c1425;
+        --ink: #f5f8ff;
+        --text: #d2dcef;
+        --muted: #a7b8d6;
+        --blue: #94b7ff;
+        --line: #31415b;
+        --wash: #14223b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: var(--body)/1.65 system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .wrap { width: min(65rem, 90%); margin: auto; }
+    a { color: var(--blue); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:active, strong { color: var(--ink); }
+    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+    header, footer, .brand, .tabs { display: flex; align-items: center; gap: var(--l); }
+    header, footer { justify-content: space-between; flex-wrap: wrap; padding-block: var(--l); }
+    .brand { gap: var(--s); line-height: 1.35; color: var(--muted); font-size: var(--small); }
+    .brand strong { display: block; font-size: var(--body); }
+    img { border-radius: var(--radius); }
+    .tabs a { font-weight: 600; padding-block: var(--xs); color: var(--text); text-decoration: none; }
+    .tabs a:hover, .tabs [aria-current] { color: var(--blue); border-bottom: 3px solid; padding-bottom: calc(var(--xs) - 3px); }
+    .intro { padding-block: var(--xxl); background: var(--wash); border-block: var(--rule); }
+    h1, h2 { color: var(--ink); font-family: "Segoe UI", "Helvetica Neue", sans-serif; line-height: 1.2; text-wrap: balance; }
+    h1 { margin: var(--xs) 0 var(--m); font-size: var(--title); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: var(--heading); letter-spacing: -.02em; }
+    p { margin: var(--s) 0 0; }
+    .intro p { max-width: 60ch; font-size: var(--lead); }
+    .date, .index { font-size: var(--small); font-weight: 600; }
+    .date, .number { color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 15rem 1fr; gap: var(--xxl); padding-block: var(--xl); }
+    .index { align-self: start; position: sticky; top: var(--l); }
+    .index a { display: flex; gap: var(--s); color: var(--text); padding-block: var(--s); border-bottom: var(--rule); text-decoration: none; }
+    .index a:hover, .index a:focus-visible { color: var(--blue); text-decoration: underline; }
+    .number { font-variant-numeric: tabular-nums; }
+    section { scroll-margin-block-start: var(--l); }
+    section + section { border-top: var(--rule); margin-top: var(--xl); padding-top: var(--xl); }
+    li + li { margin-top: var(--xs); }
+    ol { padding-left: var(--l); margin-bottom: 0; }
+    li::marker { color: var(--blue); font-weight: 700; }
+    footer { border-top: var(--rule); font-size: var(--small); }
+    footer a { padding-block: var(--s); }
+    @media (max-width: 52rem) {
+      .layout { display: block; }
+      .index { display: none; }
+      header, footer { gap: var(--xs); }
+      header { padding-bottom: 0; }
+      .tabs { font-size: 1rem; }
+      .tabs a { padding-top: var(--s); padding-bottom: var(--s); }
+      .tabs a:hover, .tabs [aria-current] { padding-bottom: calc(var(--s) - 3px); }
+      .intro { padding-block: var(--xl); }
+      .intro p { font-size: var(--body); }
+      section + section { margin-top: var(--l); padding-top: var(--l); }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <div class="brand">
+      <img src="cut-n.svg" width="48" height="48" alt="">
+      <div><strong>Naapo: Photo &amp; PDF Resizer</strong>Jagira Studio</div>
+    </div>
+    <nav class="tabs" aria-label="Naapo">
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="delete-account.html" aria-current="page">Delete data</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <div class="wrap">
+        <div class="date">Updated <time datetime="2026-12-30">30 December 2026</time></div>
+        <h1>Delete your data</h1>
+        <p>Naapo has no account to close. You can clear temporary files or reset all local app data on your Android device. Files you saved elsewhere need a separate step.</p>
+      </div>
+    </div>
+    <div class="layout wrap">
+      <nav class="index" aria-label="On this page">
+        <a href="#cache"><span class="number" aria-hidden="true">01</span>Clear cache</a>
+        <a href="#reset"><span class="number" aria-hidden="true">02</span>Reset Naapo</a>
+        <a href="#android"><span class="number" aria-hidden="true">03</span>Android Settings</a>
+        <a href="#copies"><span class="number" aria-hidden="true">04</span>Other copies</a>
+        <a href="#contact"><span class="number" aria-hidden="true">05</span>Contact</a>
+      </nav>
+      <div>
+        <section id="cache">
+          <h2>Clear temporary files only</h2>
+          <p>In Naapo, open <strong>Settings</strong>. Find <strong>Temporary Cache</strong> and tap <strong>Clear</strong>. This keeps your saved signatures and preferences. Check the result and retry if cleanup is incomplete.</p>
+          <p>With <strong>Automatic cleanup</strong> on, Naapo tries to remove cache files older than 24 hours when the app starts. Files may remain until the next successful cleanup.</p>
+        </section>
+        <section id="reset">
+          <h2>Remove signatures and preferences</h2>
+          <p>This reset permanently deletes saved signatures, preferences including any remembered candidate name, and temporary files. Save anything you want to keep first.</p>
+          <ol>
+            <li>Open <strong>Settings</strong> in Naapo.</li>
+            <li>Choose <strong>Reset Preferences &amp; Wipe Local Data</strong>.</li>
+            <li>Tap <strong>Reset local data</strong> to confirm.</li>
+            <li>Check the result. If cleanup was incomplete, some data may remain. Retry the reset or use Android Settings below.</li>
+          </ol>
+        </section>
+        <section id="android">
+          <h2>Clear storage through Android</h2>
+          <p>If you can’t open Naapo or the reset fails, go to <strong>Android Settings → Apps → Naapo → Storage &amp; cache</strong>. Choose <strong>Clear storage</strong> or <strong>Clear data</strong> and confirm. Menu names vary by device. Clearing only the cache leaves the vault and preferences in place.</p>
+        </section>
+        <section id="copies">
+          <h2>Remove exported or shared copies separately</h2>
+          <p>Check your gallery, Downloads, other folders and cloud providers for originals and exported files. Delete unwanted copies there, including items in trash or backups where applicable. Check the destination even if a save was unconfirmed. Ask recipients to delete copies you shared.</p>
+          <p>A local reset cannot delete records held by Google or other providers. Use their privacy controls. If you linked Google in an older version, you can revoke access in <a href="https://myaccount.google.com/connections">Google Account connections</a>.</p>
+        </section>
+        <section id="contact">
+          <h2>Get help with deletion</h2>
+          <p>Contact Rupjyoti Talukdar at Jagira Studio by emailing <a href="mailto:contact.rupjyoti26@gmail.com">contact.rupjyoti26@gmail.com</a>. You can ask about a failed reset or request deletion of support correspondence. We cannot erase files on your device remotely. Please describe the problem without attaching documents, signatures or ID numbers.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <a href="privacy-policy.html">Privacy policy</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
